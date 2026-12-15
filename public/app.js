@@ -1,3 +1,4 @@
+import {international, recipeCredit} from './fontes.js';
 import {focusView, recordSet, toggleDay} from './firmeza.js';
 import { meals, mealImage, explore, movementView, phaseView } from './colecoes.js';
 import { demoContent, blankState, dateKey, weekDays, suggestedSchedule } from './data.js';
@@ -155,7 +156,7 @@ async function save() {
 }
 
 const workouts = () => content.filter(c => c.kind === 'workout');
-const recipes = () => [...content.filter(c => c.kind === 'recipe'), ...meals.filter(m => !content.some(c => c.id === m.id))];
+const recipes = () => [...content.filter(c => c.kind === 'recipe'), ...[...meals,...international].filter(m => !content.some(c => c.id === m.id))];
 const guides = () => content.filter(c => c.kind === 'guide');
 const byId = id => content.find(c => c.id === id);
 const name = () => state.profile.name || user?.name || 'Aluna';
@@ -957,11 +958,12 @@ function homeView() {
       </div>
     </div>
 
+    ${explore}
     <!-- Bônus Especial de Boas-Vindas (7 Dias) -->
     ${bonusCountdownBanner()}
 
     ${programConfig.enabled ? `<div class="program-entry"><a class="btn light" href="#programa">Abrir programa de 12 semanas ↗</a></div>` : ""}
-    ${explore}
+
     <!-- Indicadores Rápidos -->
     <div class="quick-row">
       <div class="quick-card">
@@ -1463,9 +1465,10 @@ function foodView() {
       <div class="rail-head">
         <h2>Receitas</h2><select aria-label="Filtrar refeições" id="lc-meals"><option value="">Todas</option>${[...new Set(recipes().map(r=>r.category).filter(Boolean))].map(c=>`<option>${esc(c)}</option>`).join('')}</select>
       </div>
+      <input id="lc-ingredient" type="search" placeholder="Buscar receita ou ingrediente" aria-label="Buscar receita ou ingrediente"><p id="lc-found" aria-live="polite">${recipes().length} receitas</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px;">
         ${recipes().map(r => `
-          <div class="rail-card-wide" data-meal="${esc(r.category)}" style="flex:auto;min-width:0">
+          <div class="rail-card-wide" data-meal="${esc(r.category)}" data-ingredients="${esc([r.title,...(r.ingredients||[])].join(' '))}" style="flex:auto;min-width:0">
             <div class="card-media" style="display: grid; place-items: center; font-size: 44px; background: #f6f8f2;">
               ${mealImage(r) || esc(r.emoji || '🥣')}
             </div>
@@ -1474,7 +1477,7 @@ function foodView() {
               <h3 class="card-title">${esc(r.title)}</h3>
               <p class="card-sub">${r.minutes} min de preparo</p>
               <button class="btn light full" style="margin-top: 10px; font-size: 11px; min-height: 36px;" data-action="open-recipe" data-id="${r.id}">
-                Ver ingredientes
+                Ver receita
               </button>
             </div>
           </div>
@@ -2146,6 +2149,7 @@ document.addEventListener('click', async event => {
               <ol style="padding-left: 20px;">
                 ${(recipe.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}
               </ol>
+              ${recipeCredit(recipe.id)}
             </div>
           `);
         }

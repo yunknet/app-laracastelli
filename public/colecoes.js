@@ -1,3 +1,4 @@
+import {extraGroups, movements} from './fontes.js';
 import { exerciseLibrary } from './treinos.js';
 
 const dishes = [
@@ -37,11 +38,11 @@ export function movementView(){
     <p>Veja uma execução de cada vez. Os vídeos com salto e carga são demonstrações avançadas. Siga as adaptações da sua ficha.</p>
     <div class="lc-grid">${clips.map((title,i)=>`<details class="card"><summary><img src="/assets/treino-poster-${i+1}.jpg" alt="">${title}</summary><video controls muted playsinline preload="none" src="/assets/treino-video-${i+1}.mp4"></video></details>`).join('')}</div>
     <h2>Exercícios por região</h2><input type="search" id="lc-search" placeholder="Buscar por exercício ou material" aria-label="Buscar por exercício ou material">
-    <p id="lc-count" aria-live="polite">${Object.keys(exerciseLibrary).length} exercícios</p>
+    <p id="lc-count" aria-live="polite">${Object.keys(exerciseLibrary).length+movements.length} exercícios</p>
     ${Object.entries(groups).map(([group,ids])=>`<details class="card lc-group"><summary>${group} · ${ids.split(' ').length}</summary>${ids.split(' ').map(id=>{
       const e=exerciseLibrary[id];
       return `<details class="lc-move" data-term="${group} ${e.name} ${e.equipment}"><summary>${e.name}</summary><p>${e.equipment}</p><ol>${e.howTo.map(s=>`<li>${s}</li>`).join('')}</ol><p><b>Atenção</b> · ${e.tip}</p></details>`;
-    }).join('')}</details>`).join('')}</section>`;
+    }).join('')}</details>`).join('')}${extraGroups()}</section>`;
 }
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 document.addEventListener('input',({target})=>{
@@ -81,7 +82,17 @@ export function phaseView(){
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12612741/" target="_blank" rel="noopener">Referência sobre alimentação e tratamento com GLP-1 ↗</a></section>`;
 }
 
-document.addEventListener('change',({target})=>{
-  if(target.id!=='lc-meals')return;
-  for(const card of document.querySelectorAll('[data-meal]'))card.hidden=Boolean(target.value&&target.value!==card.dataset.meal);
-});
+
+function filterMeals({target}){
+  if(!['lc-meals','lc-ingredient'].includes(target.id))return;
+  const category=document.querySelector('#lc-meals').value;
+  const query=normalize(document.querySelector('#lc-ingredient').value);
+  let count=0;
+  for(const card of document.querySelectorAll('[data-meal]')){
+    card.hidden=Boolean(category&&category!==card.dataset.meal)||!normalize(card.dataset.ingredients).includes(query);
+    if(!card.hidden)count++;
+  }
+  document.querySelector('#lc-found').textContent=count?count+' receita(s)':'Nenhuma receita encontrada. Tente outro ingrediente ou categoria.';
+}
+document.addEventListener('change',filterMeals);
+document.addEventListener('input',filterMeals);
