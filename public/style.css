@@ -1759,3 +1759,26 @@ dialog::backdrop { background: rgba(15, 33, 26, 0.7); backdrop-filter: blur(4px)
 .lc .lc-demo video{width:100%;max-width:320px;aspect-ratio:9/16;object-fit:contain;align-self:center;margin-top:auto;background:#112a21}
 .lc-source{font-size:12px;text-decoration:underline;text-align:center;overflow-wrap:anywhere}
 .program .lc-demo video{width:100%;max-width:300px;max-height:55vh;align-self:center;background:#112a21;border-radius:14px}
+
+.training-head,.training-tabs,.film-filters{display:flex;align-items:center;gap:8px}
+.training-head{justify-content:space-between;margin-bottom:16px}
+.training-head h1{font-size:25px}
+.training-head a{font-size:14px;color:var(--green);font-weight:700;padding:10px 0}
+.training-tabs{background:#edf2ed;padding:4px;border-radius:16px;gap:2px;margin-bottom:20px}
+.training-tabs a,.film-filters button{display:grid;place-items:center;text-align:center;min-height:44px;padding:7px 10px;font-size:14px;font-weight:700;border-radius:12px;color:var(--green);line-height:1.3}
+.training-tabs a{flex:1;min-width:0}
+.training-tabs a[aria-current]{background:var(--green);color:white}
+.film-filters{flex-wrap:wrap}
+.film-filters button{background:white;border:1px solid var(--line);font-size:13px}
+.film-filters button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.film-library .lc-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));align-items:stretch}
+.film-library .lc-demo{margin:0;padding:12px}
+.film-library .lc-demo h3{margin:0;line-height:1.35;font-size:15px}
+.film-library .lc-demo video{max-height:48vh;background:#10291f}
+@media(max-width:520px){
+.training-tabs a{font-size:13px;padding:6px 2px}
+.training-tabs a:nth-child(2){flex:1.25}
+.film-filters{gap:5px}
+.film-filters button{font-size:12px;padding:7px 8px}
+.film-library .lc-grid{gap:14px}
+}

@@ -1,6 +1,6 @@
 import {international, recipeCredit} from './fontes.js';
 import {focusView, recordSet, toggleDay} from './firmeza.js';
-import { meals, mealImage, explore, movementView, phaseView } from './colecoes.js';
+import { meals, mealImage, explore, movementView, trainingNav, phaseView } from './colecoes.js';
 import { demoContent, blankState, dateKey, weekDays, suggestedSchedule } from './data.js';
 import { programView, validateProgramSettings } from './program-view.js';
 import { BONUS_CATALOG } from './bonus-data.js';
@@ -187,7 +187,7 @@ function render() {
       <p class="nav-label">MENU PRINCIPAL</p>
       <nav class="nav">
         ${[...navs, ...(programConfig.enabled ? [["programa", "Programa 12 semanas", "calendar"]] : [])].map(([id, label, iconName]) => `
-          <a href="#${id}" class="${page === id ? 'active' : ''}">
+          <a href="#${id}" class="${page === id || (id === 'training' && ['aulas','movimento','exercicios','workout'].includes(page)) ? 'active' : ''}">
             ${icon(iconName)}
             ${label}
           </a>
@@ -249,7 +249,7 @@ function render() {
         ${icon('home')}
         Início
       </a>
-      <a href="#training" class="${page === 'training' || page === 'workout' ? 'active' : ''}">
+      <a href="#training" class="${['training','aulas','movimento','exercicios','workout'].includes(page) ? 'active' : ''}">
         ${icon('training')}
         Treinos
       </a>
@@ -332,12 +332,14 @@ function pageTitle() {
   switch (page) {
     case 'home': return 'Início';
     case 'programa': return 'Programa 12 semanas';
-    case 'training': return 'Seus Treinos';
+    case 'aulas': return 'Aulas mensais';
+    case 'exercicios': return 'Exercícios';
+    case 'training': return 'Vídeos de exercícios';
     case 'bonus': return 'Bônus de 7 Dias';
     case 'ficha': return 'Ficha Interativa';
     case 'workout': return 'Player de Treino';
     case 'firmeza': return 'Firmeza e força';
-    case 'movimento': return 'Movimento em foco';
+    case 'movimento': return 'Vídeos de exercícios';
     case 'fase': return 'Minha fase';
     case 'food': return 'Alimentação';
     case 'progress': return 'Minha Evolução';
@@ -415,7 +417,9 @@ function pageContent() {
   switch (page) {
     case 'home': return homeView();
     case 'programa': return programView({ state, config: programConfig, catalogue: programCatalogue, loaded: programLoaded, error: programError });
-    case 'training': return trainingView();
+    case 'training': return movementView();
+    case 'exercicios': return movementView(true);
+    case 'aulas': return trainingView();
     case 'bonus': return bonusView();
     case 'ficha': return fichaView();
     case 'workout': return workoutPlayerView();
@@ -1085,7 +1089,7 @@ function homeView() {
           <h2>Seu treino mensal</h2>
           <p>Planejamento completo com vídeo explicativo e ficha interativa</p>
         </div>
-        <a href="#training">Ver todos ↗</a>
+        <a href="#aulas">Ver todos ↗</a>
       </div>
       <div class="rail-track">
         ${[1, 2, 3].map(m => `
@@ -1137,12 +1141,7 @@ function trainingView() {
   const bonusWorkouts = allWorkouts.filter(w => w.category === 'Bônus');
 
   return `
-    <div style="margin-bottom: 24px;">
-      <h1 style="font-size: 24px; font-weight: 800;">Biblioteca de Treinos</h1>
-      <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Escolha o mês e acesse suas aulas em vídeo com ficha interativa.</p>
-    </div>
-
-    <a class="btn light" style="margin-bottom:18px" href="#firmeza">Firmeza e força ↗</a> <a class="btn light" style="margin-bottom:18px" href="#movimento">Vídeos e exercícios por região ↗</a>
+    ${trainingNav("aulas")}
     <!-- Seletor de Mês (Pílulas) -->
     <div class="pill-group" style="margin-bottom: 28px;">
       ${[1, 2, 3].map(m => `
@@ -1316,7 +1315,7 @@ function fichaView() {
    ======================================================== */
 function workoutPlayerView() {
   const workout = byId(activeWorkoutId) || workouts()[0];
-  if (!workout) return `<div class="empty"><h3>Treino indisponível</h3><a href="#training" class="btn">Voltar aos treinos</a></div>`;
+  if (!workout) return `<div class="empty"><h3>Treino indisponível</h3><a href="#aulas" class="btn">Voltar aos treinos</a></div>`;
 
   const isCompletedToday = state.completed.some(c => c.id === workout.id && c.date === today());
 
@@ -1324,7 +1323,7 @@ function workoutPlayerView() {
     <div class="player-view">
       <!-- Barra Superior da Aula (Screenshot 3) -->
       <div class="player-topbar">
-        <a href="#training" class="btn-back">
+        <a href="#aulas" class="btn-back">
           ${icon('back')}
           Voltar
         </a>
@@ -2094,7 +2093,7 @@ document.addEventListener('click', async event => {
 
       case 'select-month':
         currentMonth = Number(id);
-        location.hash = 'training';
+        location.hash = 'aulas';
         break;
 
       case 'set-month':

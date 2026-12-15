@@ -34,11 +34,24 @@ const groups = {
   'Cardio':'cardio-bike cardio-casa'
 };
 const clips=['Rotação de tronco com carga','Agachamento lateral com salto no step','Deslocamento lateral com halteres no step','Afundo e inclinação de tronco no step'];
-export function movementView(){
-  return `<section class="lc"><a href="#training">← Treinos</a><h1>Movimento em foco</h1>
-    <h2>Na academia · 8 demonstrações</h2><div class="lc-grid">${gallery()}</div>
-    <h2>Com step e halteres</h2><p>Veja uma execução de cada vez. Os vídeos com salto e carga são demonstrações avançadas. Siga as adaptações da sua ficha.</p>
-    <div class="lc-grid">${clips.map((title,i)=>`<details class="card"><summary><img src="/assets/treino-poster-${i+1}.jpg" alt="">${title}</summary><video controls muted playsinline preload="none" src="/assets/treino-video-${i+1}.mp4"></video></details>`).join('')}</div>
+export function trainingNav(current){
+  const tabs=[['training','Vídeos'],['aulas','Aulas mensais'],['exercicios','Exercícios']];
+  return `<header class="training-head"><h1>Treinos</h1><a href="#ficha">Minha ficha ↗</a></header>
+    <nav class="training-tabs" aria-label="Conteúdo de treinos">${tabs.map(([route,name])=>`<a href="#${route}" ${current===route?'aria-current="page"':''}>${name}</a>`).join('')}</nav>`;
+}
+export function movementView(onlyExercises=false){
+  if(!onlyExercises)return `${trainingNav('training')}<section class="lc film-library">
+    <h2>Vídeos de exercícios</h2>
+    <div class="film-filters" role="group" aria-label="Filtrar vídeos">
+      <button data-films="all" aria-pressed="true">Todos (12)</button>
+      <button data-films="gym" aria-pressed="false">Academia (8)</button>
+      <button data-films="step" aria-pressed="false">Step e halteres (4)</button>
+    </div>
+    <div class="lc-grid" data-films-group="gym">${gallery()}</div>
+    <div data-films-group="step"><h2>Step e halteres</h2><p>As demonstrações com saltos e carga são avançadas. Siga as adaptações da sua ficha.</p>
+    <div class="lc-grid">${clips.map((title,i)=>`<article class="card lc-demo"><h3>${title}</h3><video aria-label="${title}" controls muted playsinline preload="none" poster="/assets/treino-poster-${i+1}.jpg" src="/assets/demonstracoes/step-${i+1}.mp4"></video></article>`).join('')}</div></div>
+    <a class="btn light" href="#firmeza">Firmeza e força ↗</a></section>`;
+  return `${trainingNav('exercicios')}<section class="lc">
     <h2>Exercícios por região</h2><input type="search" id="lc-search" placeholder="Buscar por exercício ou material" aria-label="Buscar por exercício ou material">
     <p id="lc-count" aria-live="polite">${Object.keys(exerciseLibrary).length+movements.length} exercícios</p>
     ${Object.entries(groups).map(([group,ids])=>`<details class="card lc-group"><summary>${group} · ${ids.split(' ').length}</summary>${ids.split(' ').map(id=>{
@@ -67,15 +80,15 @@ document.addEventListener('toggle',({target})=>{
   if(target.matches('.lc details')&&!target.open)target.querySelector('video')?.pause();
 },true);
 export const explore=`<section class="lc-links" aria-label="Explore o método">
+<a href="#training">Assistir aos vídeos <span>12 demonstrações ↗</span></a>
 <a href="#firmeza">Firmeza e força <span>Mapa, séries e desafio da semana ↗</span></a>
-<a href="#movimento">Movimento em foco <span>12 vídeos e exercícios por região ↗</span></a>
 <a href="#food">Cozinha da Lara <span>Escolha sua próxima refeição ↗</span></a>
 <a href="#fase">Minha fase <span>Cuidados durante e após o emagrecimento ↗</span></a></section>`;
 export function phaseView(){
  const topics=[
  ['Estou usando a caneta','Quando o apetite diminui','Se uma refeição grande parece difícil, converse com sua nutricionista sobre dividir a alimentação em porções menores ao longo do dia. Uma opção simples é combinar iogurte e fruta. Observe como você se sente e mantenha água por perto.','Cozinha da Lara','food'],
  ['Estou pensando em encerrar o tratamento','Prepare a próxima consulta','Anote como estão sua fome, disposição, alimentação e tolerância ao treino. Pergunte à equipe que acompanha você como será o acompanhamento após a mudança. Combine qualquer ajuste de dose ou interrupção com quem prescreveu o medicamento.','Ver minha ficha','ficha'],
- ['Já encerrei o tratamento','Retome uma rotina possível','Escolha os dias que cabem na sua semana, separe uma refeição prática e reveja os movimentos da ficha. Se ficou um tempo parada, converse com sua treinadora sobre a carga de retorno.','Rever movimentos','movimento'],
+ ['Já encerrei o tratamento','Retome uma rotina possível','Escolha os dias que cabem na sua semana, separe uma refeição prática e reveja os movimentos da ficha. Se ficou um tempo parada, converse com sua treinadora sobre a carga de retorno.','Rever movimentos','exercicios'],
  ['Quero preservar minha força','Acompanhe o que ficou mais fácil','Observe tarefas do dia a dia, como subir escadas ou carregar compras. O treino de força e a alimentação adequada se complementam. Peça orientação para adaptar o treino e as refeições à sua realidade.','Explorar treinos','training']
  ];
  return `<section class="lc"><a href="#home">← Início</a><h1>Meu corpo em transformação</h1><p>Escolha a fase que faz sentido para você hoje. Não precisa registrar nenhuma informação de saúde.</p>
@@ -98,3 +111,19 @@ function filterMeals({target}){
 }
 document.addEventListener('change',filterMeals);
 document.addEventListener('input',filterMeals);
+
+document.addEventListener('click',event=>{
+  const filter=event.target.closest('[data-films]');
+  if(!filter)return;
+  const library=filter.closest('.film-library');
+  for(const button of library.querySelectorAll('[data-films]'))button.setAttribute('aria-pressed',String(button===filter));
+  for(const group of library.querySelectorAll('[data-films-group]')){
+    group.hidden=filter.dataset.films!=='all'&&filter.dataset.films!==group.dataset.filmsGroup;
+    if(group.hidden)group.querySelectorAll('video').forEach(video=>video.pause());
+  }
+});
+document.addEventListener('play',event=>{
+  if(event.target.closest('.film-library'))document.querySelectorAll('.film-library video').forEach(video=>{
+    if(video!==event.target&&!video.paused)video.pause();
+  });
+},true);

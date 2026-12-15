@@ -25,7 +25,7 @@ const days=[
  ['Treine com atenção','Se hoje for dia de treino, observe o controle da primeira série. Se for descanso, releia a ficha.','ficha','Minha ficha'],
  ['Planeje uma refeição','Escolha uma ideia que caiba na sua rotina e confira os ingredientes.','food','Abrir a cozinha'],
  ['Hora de recuperar','Reserve um momento para descansar e identificar como se sente depois das atividades.','fase','Minha fase'],
- ['Aprenda um movimento','Veja a diferença entre as versões em casa e na academia.','movimento','Consultar exercícios'],
+ ['Aprenda um movimento','Veja a diferença entre as versões em casa e na academia.','exercicios','Consultar exercícios'],
  ['Reconheça sua força','Observe uma tarefa cotidiana que ficou mais confortável ou registre uma série da sua ficha.','firmeza','Ver minha força'],
  ['Prepare a próxima semana','Escolha quando vai treinar e deixe os materiais separados.','training','Ver treinos']
 ];
