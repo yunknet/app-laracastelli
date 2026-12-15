@@ -1,3 +1,4 @@
+import {gallery,demonstration} from './demonstracoes.js';
 import {extraGroups, movements} from './fontes.js';
 import { exerciseLibrary } from './treinos.js';
 
@@ -35,13 +36,14 @@ const groups = {
 const clips=['Rotação de tronco com carga','Agachamento lateral com salto no step','Deslocamento lateral com halteres no step','Afundo e inclinação de tronco no step'];
 export function movementView(){
   return `<section class="lc"><a href="#training">← Treinos</a><h1>Movimento em foco</h1>
-    <p>Veja uma execução de cada vez. Os vídeos com salto e carga são demonstrações avançadas. Siga as adaptações da sua ficha.</p>
+    <h2>Na academia · 8 demonstrações</h2><div class="lc-grid">${gallery()}</div>
+    <h2>Com step e halteres</h2><p>Veja uma execução de cada vez. Os vídeos com salto e carga são demonstrações avançadas. Siga as adaptações da sua ficha.</p>
     <div class="lc-grid">${clips.map((title,i)=>`<details class="card"><summary><img src="/assets/treino-poster-${i+1}.jpg" alt="">${title}</summary><video controls muted playsinline preload="none" src="/assets/treino-video-${i+1}.mp4"></video></details>`).join('')}</div>
     <h2>Exercícios por região</h2><input type="search" id="lc-search" placeholder="Buscar por exercício ou material" aria-label="Buscar por exercício ou material">
     <p id="lc-count" aria-live="polite">${Object.keys(exerciseLibrary).length+movements.length} exercícios</p>
     ${Object.entries(groups).map(([group,ids])=>`<details class="card lc-group"><summary>${group} · ${ids.split(' ').length}</summary>${ids.split(' ').map(id=>{
       const e=exerciseLibrary[id];
-      return `<details class="lc-move" data-term="${group} ${e.name} ${e.equipment}"><summary>${e.name}</summary><p>${e.equipment}</p><ol>${e.howTo.map(s=>`<li>${s}</li>`).join('')}</ol><p><b>Atenção</b> · ${e.tip}</p></details>`;
+      return `<details class="lc-move" data-term="${group} ${e.name} ${e.equipment}"><summary>${e.name}</summary>${demonstration(id)}<p>${e.equipment}</p><ol>${e.howTo.map(s=>`<li>${s}</li>`).join('')}</ol><p><b>Atenção</b> · ${e.tip}</p></details>`;
     }).join('')}</details>`).join('')}${extraGroups()}</section>`;
 }
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -66,7 +68,7 @@ document.addEventListener('toggle',({target})=>{
 },true);
 export const explore=`<section class="lc-links" aria-label="Explore o método">
 <a href="#firmeza">Firmeza e força <span>Mapa, séries e desafio da semana ↗</span></a>
-<a href="#movimento">Movimento em foco <span>Vídeos e exercícios por região ↗</span></a>
+<a href="#movimento">Movimento em foco <span>12 vídeos e exercícios por região ↗</span></a>
 <a href="#food">Cozinha da Lara <span>Escolha sua próxima refeição ↗</span></a>
 <a href="#fase">Minha fase <span>Cuidados durante e após o emagrecimento ↗</span></a></section>`;
 export function phaseView(){

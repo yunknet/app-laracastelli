@@ -1754,3 +1754,8 @@ dialog::backdrop { background: rgba(15, 33, 26, 0.7); backdrop-filter: blur(4px)
 .lc-credit,#lc-found{font-size:12px;line-height:1.65;margin:14px 0;color:var(--muted);overflow-wrap:anywhere}
 .lc-credit a{color:var(--green);text-decoration:underline}
 #lc-ingredient{width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;font-size:16px;padding:12px}
+.lc-demo{min-width:0;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.lc-demo h3{font-size:15px;margin:0;line-height:1.4}
+.lc .lc-demo video{width:100%;max-width:320px;aspect-ratio:9/16;object-fit:contain;align-self:center;margin-top:auto;background:#112a21}
+.lc-source{font-size:12px;text-decoration:underline;text-align:center;overflow-wrap:anywhere}
+.program .lc-demo video{width:100%;max-width:300px;max-height:55vh;align-self:center;background:#112a21;border-radius:14px}

@@ -1,3 +1,4 @@
+import {demonstration} from './demonstracoes.js';
 import {exerciseLibrary as library} from './treinos.js';
 import {dateKey,weekDays} from './data.js';
 
@@ -48,7 +49,7 @@ export function toggleDay(profile,index){
 }
 function exercise(id,profile){
  const e=routines[id],rows=history(profile,id);
- return `<details class="lc-move"><summary>${e.name}</summary><p>${e.equipment}</p><ol>${e.howTo.map(s=>`<li>${s}</li>`).join('')}</ol><p>${e.tip}</p>
+ return `<details class="lc-move"><summary>${e.name}</summary>${demonstration(id)}<p>${e.equipment}</p><ol>${e.howTo.map(s=>`<li>${s}</li>`).join('')}</ol><p>${e.tip}</p>
  ${id.startsWith('prancha')?'':`<h3>Minhas séries</h3><p>Use 0 kg para movimentos sem carga externa. Aqui aparecem as últimas 12 séries.</p>
  ${rows.slice().reverse().map(r=>`<div>${r.date.split('-').reverse().join('/')} · ${r.kg.toLocaleString('pt-BR')} kg × ${r.reps} rep.</div>`).join('')}
  <form data-strength="${id}"><label>Carga (kg)<input name="kg" type="number" min="0" max="500" step="0.01" required inputmode="decimal"></label><label>Repetições<input name="reps" type="number" min="1" max="500" required inputmode="numeric"></label><button class="btn">Registrar série</button></form>`}
