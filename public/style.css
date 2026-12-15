@@ -1719,3 +1719,22 @@ dialog::backdrop { background: rgba(15, 33, 26, 0.7); backdrop-filter: blur(4px)
     justify-content: center !important;
   }
 }
+
+.lc-links,.lc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:20px 0 28px}
+.lc-links a{background:var(--green);color:white;padding:18px;border-radius:18px;font-size:16px;font-weight:800}
+.lc-links span{display:block;color:var(--lime);font-size:12px;margin-top:6px;line-height:1.5}
+.lc{max-width:960px;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.lc h1,.lc h2,.lc h3,.lc p{margin:14px 0}.lc h1{font-size:25px;line-height:1.25}
+.lc .card{padding:16px;margin-bottom:10px;min-width:0}
+.lc summary{cursor:pointer;font-weight:750;padding:8px 0}
+.lc ol{padding-left:24px}.lc li{margin-bottom:8px}
+.lc-move{border-top:1px solid var(--line);padding:6px 0}
+.lc video,.lc summary img,.lc-meal{display:block;width:100%;border-radius:14px;object-fit:cover}
+.lc video{max-height:55vh;object-fit:contain;background:#13291f}
+.lc summary img{height:160px;margin:0 0 10px;object-position:center 35%}
+.lc-meal{height:100%;max-height:245px}.modal-body .lc-meal{height:175px;margin-bottom:18px}
+[data-meal] .card-media{height:165px;overflow:hidden}
+[data-meal][hidden],.lc [hidden]{display:none!important}
+#lc-meals{max-width:55%;border-radius:16px;padding:9px;border:1px solid var(--line);color:var(--green);background:white}
+#lc-search{width:100%;padding:14px;border:1px solid var(--line);border-radius:16px;font-size:16px}
+@media(max-width:520px){.lc-links{gap:8px}.lc-links a{padding:14px 16px}.lc .card{padding:12px}}

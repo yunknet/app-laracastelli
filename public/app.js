@@ -1,3 +1,4 @@
+import { meals, mealImage, explore, movementView, phaseView } from './colecoes.js';
 import { demoContent, blankState, dateKey, weekDays, suggestedSchedule } from './data.js';
 import { programView, validateProgramSettings } from './program-view.js';
 import { BONUS_CATALOG } from './bonus-data.js';
@@ -153,7 +154,7 @@ async function save() {
 }
 
 const workouts = () => content.filter(c => c.kind === 'workout');
-const recipes = () => content.filter(c => c.kind === 'recipe');
+const recipes = () => [...content.filter(c => c.kind === 'recipe'), ...meals.filter(m => !content.some(c => c.id === m.id))];
 const guides = () => content.filter(c => c.kind === 'guide');
 const byId = id => content.find(c => c.id === id);
 const name = () => state.profile.name || user?.name || 'Aluna';
@@ -333,6 +334,8 @@ function pageTitle() {
     case 'bonus': return 'Bônus de 7 Dias';
     case 'ficha': return 'Ficha Interativa';
     case 'workout': return 'Player de Treino';
+    case 'movimento': return 'Movimento em foco';
+    case 'fase': return 'Minha fase';
     case 'food': return 'Alimentação';
     case 'progress': return 'Minha Evolução';
     case 'care': return 'Espaço da Aluna';
@@ -413,6 +416,8 @@ function pageContent() {
     case 'bonus': return bonusView();
     case 'ficha': return fichaView();
     case 'workout': return workoutPlayerView();
+    case 'movimento': return movementView();
+    case 'fase': return phaseView();
     case 'food': return foodView();
     case 'progress': return progressView();
     case 'care': return careView();
@@ -953,6 +958,7 @@ function homeView() {
     ${bonusCountdownBanner()}
 
     ${programConfig.enabled ? `<div class="program-entry"><a class="btn light" href="#programa">Abrir programa de 12 semanas ↗</a></div>` : ""}
+    ${explore}
     <!-- Indicadores Rápidos -->
     <div class="quick-row">
       <div class="quick-card">
@@ -1131,6 +1137,7 @@ function trainingView() {
       <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Escolha o mês e acesse suas aulas em vídeo com ficha interativa.</p>
     </div>
 
+    <a class="btn light" style="margin-bottom:18px" href="#movimento">Vídeos e exercícios por região ↗</a>
     <!-- Seletor de Mês (Pílulas) -->
     <div class="pill-group" style="margin-bottom: 28px;">
       ${[1, 2, 3].map(m => `
@@ -1445,19 +1452,19 @@ function workoutPlayerView() {
 function foodView() {
   return `
     <div style="margin-bottom: 24px;">
-      <h1 style="font-size: 24px; font-weight: 800;">Alimentação & Nutrição</h1>
-      <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Receitas práticas e proteicas pensadas para a sua recuperação.</p>
+      <h1 style="font-size: 24px; font-weight: 800;">Cozinha da Lara</h1>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Ideias para o dia a dia. Os tempos são aproximados e as imagens são ilustrativas.</p>
     </div>
 
     <section class="netflix-rail">
       <div class="rail-head">
-        <h2>Receitas Rápidas</h2>
+        <h2>Receitas</h2><select aria-label="Filtrar refeições" id="lc-meals"><option value="">Todas</option>${[...new Set(recipes().map(r=>r.category).filter(Boolean))].map(c=>`<option>${esc(c)}</option>`).join('')}</select>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px;">
         ${recipes().map(r => `
-          <div class="rail-card-wide" style="flex: auto;">
+          <div class="rail-card-wide" data-meal="${esc(r.category)}" style="flex:auto;min-width:0">
             <div class="card-media" style="display: grid; place-items: center; font-size: 44px; background: #f6f8f2;">
-              ${r.emoji || '🥣'}
+              ${mealImage(r) || esc(r.emoji || '🥣')}
             </div>
             <div class="card-body">
               <span class="tag green" style="font-size: 9px; margin-bottom: 4px;">${esc(r.category)}</span>
@@ -1845,14 +1852,14 @@ async function refreshAdmin() {
 }
 
 function searchView() {
-  const results = content.filter(c => (c.title + ' ' + c.description).toLowerCase().includes(search.toLowerCase()));
+  const results = [...content.filter(c=>c.kind!=='recipe'), ...recipes()].filter(c => (c.title + ' ' + c.description).toLowerCase().includes(search.toLowerCase()));
   return `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 24px; font-weight: 800;">Resultados para "${esc(search)}"</h1>
     </div>
     <div style="display: flex; flex-direction: column; gap: 12px;">
       ${results.map(r => `
-        <button class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 16px; text-align: left;" data-action="${r.kind === 'workout' ? 'open-workout' : 'open-guide'}" data-id="${r.id}">
+        <button class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 16px; text-align: left;" data-action="${r.kind === 'workout' ? 'open-workout' : r.kind==='recipe' ? 'open-recipe' : 'open-guide'}" data-id="${r.id}">
           <div>
             <span class="tag green" style="font-size: 9px;">${esc(r.kind)}</span>
             <h3 style="font-size: 14px; margin-top: 4px;">${esc(r.title)}</h3>
@@ -2122,9 +2129,10 @@ document.addEventListener('click', async event => {
       }
 
       case 'open-recipe': {
-        const recipe = byId(id);
+        const recipe = recipes().find(r=>r.id===id);
         if (recipe) {
           showModal(recipe.title, `
+            ${mealImage(recipe)}
             <div style="font-size: 13px; line-height: 1.6;">
               <p style="margin-bottom: 14px;">${esc(recipe.description)}</p>
               <h4 style="margin: 12px 0 6px;">Ingredientes:</h4>
