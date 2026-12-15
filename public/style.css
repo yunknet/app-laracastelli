@@ -1738,3 +1738,16 @@ dialog::backdrop { background: rgba(15, 33, 26, 0.7); backdrop-filter: blur(4px)
 #lc-meals{max-width:55%;border-radius:16px;padding:9px;border:1px solid var(--line);color:var(--green);background:white}
 #lc-search{width:100%;padding:14px;border:1px solid var(--line);border-radius:16px;font-size:16px}
 @media(max-width:520px){.lc-links{gap:8px}.lc-links a{padding:14px 16px}.lc .card{padding:12px}}
+
+.lc-map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;background:#f2f6ea;border-radius:22px;padding:14px;gap:12px}
+.lc-body{width:100%;max-height:330px}
+.lc-map a{display:block;background:white;border-radius:14px;padding:10px;color:var(--green);font-weight:700;margin:5px 0;line-height:1.4}
+.lc-map a[aria-current]{background:var(--green);color:var(--lime)}
+.lc-focus .card{margin:12px 0}
+.lc-focus progress{width:100%;accent-color:var(--green)}
+.lc-focus form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.lc-focus input{width:100%;min-width:0;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.lc-focus form button{grid-column:1/-1}
+.lc-focus .btn{white-space:normal;margin:6px 0;max-width:100%}
+.lc-focus button:disabled{opacity:.6}
+@media(max-width:480px){.lc-map{padding:8px;gap:4px;grid-template-columns:42% 1fr}.lc-map a{font-size:13px;padding:9px 6px}.lc-focus .card{padding:12px}}

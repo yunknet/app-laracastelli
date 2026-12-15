@@ -1,3 +1,4 @@
+import {focusView, recordSet, toggleDay} from './firmeza.js';
 import { meals, mealImage, explore, movementView, phaseView } from './colecoes.js';
 import { demoContent, blankState, dateKey, weekDays, suggestedSchedule } from './data.js';
 import { programView, validateProgramSettings } from './program-view.js';
@@ -171,7 +172,7 @@ function render() {
     activeWorkoutId = params.get('id') || workouts()[0]?.id;
     page = 'workout';
   } else {
-    page = hash === "programa" || hash.startsWith("programa?") ? "programa" : hash;
+    page = hash.startsWith('firmeza?') ? 'firmeza' : hash === "programa" || hash.startsWith("programa?") ? "programa" : hash;
   }
 
   if (!user) {
@@ -334,6 +335,7 @@ function pageTitle() {
     case 'bonus': return 'Bônus de 7 Dias';
     case 'ficha': return 'Ficha Interativa';
     case 'workout': return 'Player de Treino';
+    case 'firmeza': return 'Firmeza e força';
     case 'movimento': return 'Movimento em foco';
     case 'fase': return 'Minha fase';
     case 'food': return 'Alimentação';
@@ -416,6 +418,7 @@ function pageContent() {
     case 'bonus': return bonusView();
     case 'ficha': return fichaView();
     case 'workout': return workoutPlayerView();
+    case 'firmeza': return focusView(state);
     case 'movimento': return movementView();
     case 'fase': return phaseView();
     case 'food': return foodView();
@@ -1137,7 +1140,7 @@ function trainingView() {
       <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Escolha o mês e acesse suas aulas em vídeo com ficha interativa.</p>
     </div>
 
-    <a class="btn light" style="margin-bottom:18px" href="#movimento">Vídeos e exercícios por região ↗</a>
+    <a class="btn light" style="margin-bottom:18px" href="#firmeza">Firmeza e força ↗</a> <a class="btn light" style="margin-bottom:18px" href="#movimento">Vídeos e exercícios por região ↗</a>
     <!-- Seletor de Mês (Pílulas) -->
     <div class="pill-group" style="margin-bottom: 28px;">
       ${[1, 2, 3].map(m => `
@@ -2504,3 +2507,34 @@ try {
 } catch {
   renderLogin();
 }
+
+let savingFocus=false;
+async function saveFocus(control,update){
+  if(savingFocus||page!=='firmeza'||!user)return;
+  const owner=state,previous=owner.profile;
+  const opened=[...document.querySelectorAll('.lc-focus details')].map(d=>d.open);
+  const current=location.hash;
+  savingFocus=true;
+  control.disabled=true;
+  try{
+    owner.profile=update(previous);
+    await save();
+    if(owner!==state||location.hash!==current)return;
+    render();
+    document.querySelectorAll('.lc-focus details').forEach((d,i)=>d.open=opened[i]);
+    toast('Registro salvo.');
+  }catch(error){
+    owner.profile=previous;
+    if(owner===state)toast('Não foi possível registrar. Confira os dados e tente novamente.');
+  }finally{savingFocus=false;control.disabled=false;}
+}
+document.addEventListener('submit',event=>{
+  const form=event.target.closest('.lc-focus form[data-strength]');
+  if(!form)return;
+  event.preventDefault();
+  saveFocus(form.querySelector('button'),profile=>recordSet(profile,form.dataset.strength,form.elements.kg.valueAsNumber,form.elements.reps.valueAsNumber));
+});
+document.addEventListener('click',event=>{
+  const button=event.target.closest('.lc-focus button[data-day]');
+  if(button)saveFocus(button,profile=>toggleDay(profile,Number(button.dataset.day)));
+});

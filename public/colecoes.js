@@ -64,6 +64,7 @@ document.addEventListener('toggle',({target})=>{
   if(target.matches('.lc details')&&!target.open)target.querySelector('video')?.pause();
 },true);
 export const explore=`<section class="lc-links" aria-label="Explore o método">
+<a href="#firmeza">Firmeza e força <span>Mapa, séries e desafio da semana ↗</span></a>
 <a href="#movimento">Movimento em foco <span>Vídeos e exercícios por região ↗</span></a>
 <a href="#food">Cozinha da Lara <span>Escolha sua próxima refeição ↗</span></a>
 <a href="#fase">Minha fase <span>Cuidados durante e após o emagrecimento ↗</span></a></section>`;
