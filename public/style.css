@@ -1782,3 +1782,6 @@ dialog::backdrop { background: rgba(15, 33, 26, 0.7); backdrop-filter: blur(4px)
 .film-filters button{font-size:12px;padding:7px 8px}
 .film-library .lc-grid{gap:14px}
 }
+
+.film-library [data-films-group="home"] video{aspect-ratio:16/9;max-width:320px}
+.film-library [data-films-group="home"] small{display:block;margin:10px 0 20px;line-height:1.6}

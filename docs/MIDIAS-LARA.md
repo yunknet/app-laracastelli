@@ -27,3 +27,11 @@ Guia educativo: https://pmc.ncbi.nlm.nih.gov/articles/PMC12612741/
 - triceps-polia · [Cable Tricep Pushdown](https://ymove.app/api/free/3875dae4-14a6-4533-84d3-ef9acbadbaea)
 - triceps-acima · [Overhead Cable Rope Extension](https://ymove.app/api/free/a1c3384e-62db-4595-9b97-df2e7f131234)
 - coice-maquina · [Glute Kickback Machine](https://ymove.app/api/free/5611abf4-57f7-4153-b29d-a17cd7e2907d)
+
+## Em casa
+
+[BAKAR LEMAK, PERUT KAMU MAKIN HOT! - Senam Gemes - Wizi - Popular Magazine Indonesia](https://commons.wikimedia.org/wiki/File:BAKAR_LEMAK,_PERUT_KAMU_MAKIN_HOT!_-_Senam_Gemes_-_Wizi_-_Popular_Magazine_Indonesia.webm) de Popular Magazine Indonesia, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Trechos recortados sem som em MP4 e capas do primeiro quadro. Resolução original 256 × 144.
+
+- casa-abdominal 00:49–00:56
+- casa-bicicleta 02:13–02:21
+- casa-tesoura 02:41–02:46

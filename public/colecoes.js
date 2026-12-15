@@ -1,4 +1,4 @@
-import {gallery,demonstration} from './demonstracoes.js';
+import {gallery,demonstration,homeCount,gymCount,homeGallery} from './demonstracoes.js';
 import {extraGroups, movements} from './fontes.js';
 import { exerciseLibrary } from './treinos.js';
 
@@ -43,11 +43,13 @@ export function movementView(onlyExercises=false){
   if(!onlyExercises)return `${trainingNav('training')}<section class="lc film-library">
     <h2>Vídeos de exercícios</h2>
     <div class="film-filters" role="group" aria-label="Filtrar vídeos">
-      <button data-films="all" aria-pressed="true">Todos (12)</button>
-      <button data-films="gym" aria-pressed="false">Academia (8)</button>
-      <button data-films="step" aria-pressed="false">Step e halteres (4)</button>
+      <button data-films="all" aria-pressed="true">Todos (${homeCount+gymCount+clips.length})</button>
+      <button data-films="home" aria-pressed="false">Em casa (${homeCount})</button>
+      <button data-films="gym" aria-pressed="false">Academia (${gymCount})</button>
+      <button data-films="step" aria-pressed="false">Step e halteres (${clips.length})</button>
     </div>
-    <div class="lc-grid" data-films-group="gym">${gallery()}</div>
+    ${homeGallery()}
+    <section data-films-group="gym"><h2>Academia</h2><div class="lc-grid">${gallery()}</div></section>
     <div data-films-group="step"><h2>Step e halteres</h2><p>As demonstrações com saltos e carga são avançadas. Siga as adaptações da sua ficha.</p>
     <div class="lc-grid">${clips.map((title,i)=>`<article class="card lc-demo"><h3>${title}</h3><video aria-label="${title}" controls muted playsinline preload="none" poster="/assets/treino-poster-${i+1}.jpg" src="/assets/demonstracoes/step-${i+1}.mp4"></video></article>`).join('')}</div></div>
     <a class="btn light" href="#firmeza">Firmeza e força ↗</a></section>`;
@@ -80,7 +82,7 @@ document.addEventListener('toggle',({target})=>{
   if(target.matches('.lc details')&&!target.open)target.querySelector('video')?.pause();
 },true);
 export const explore=`<section class="lc-links" aria-label="Explore o método">
-<a href="#training">Assistir aos vídeos <span>12 demonstrações ↗</span></a>
+<a href="#training">Assistir aos vídeos <span>${homeCount+gymCount+clips.length} demonstrações ↗</span></a>
 <a href="#firmeza">Firmeza e força <span>Mapa, séries e desafio da semana ↗</span></a>
 <a href="#food">Cozinha da Lara <span>Escolha sua próxima refeição ↗</span></a>
 <a href="#fase">Minha fase <span>Cuidados durante e após o emagrecimento ↗</span></a></section>`;

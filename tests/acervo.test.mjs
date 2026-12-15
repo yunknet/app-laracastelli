@@ -28,7 +28,11 @@ test('Treinos opens the full gallery with direct paths to classes and exercises'
  for(const route of ['training','aulas','exercicios','ficha']) assert.ok(html.includes('href="#'+route+'"'));
  const {existsSync}=await import('node:fs');
  const paths=[...html.matchAll(/(?:src|poster)="(\/assets\/[^"]+)"/g)].map(m=>m[1]);
- assert.equal(new Set(paths.filter(p=>p.endsWith('.mp4'))).size,12);
- assert.equal((html.match(/poster="/g)||[]).length,12);
+ assert.equal(new Set(paths.filter(p=>p.endsWith('.mp4'))).size,15);
+ assert.equal((html.match(/poster="/g)||[]).length,15);
+ assert.ok(html.includes('data-films="home"') && html.includes("Em casa (3)"));
+ const home=html.split('data-films-group="home"')[1].split("</section>")[0];
+ assert.equal(home.match(/<video /g).length,3);
+ assert.ok(home.includes("CC BY 3.0") && home.includes("Popular Magazine Indonesia"));
  for(const path of paths) assert.ok(existsSync(new URL('../public'+path,import.meta.url)),path);
 });
