@@ -33,6 +33,19 @@ test('Treinos opens the full gallery with direct paths to classes and exercises'
  assert.ok(html.includes('data-films="home"') && html.includes("Em casa (3)"));
  const home=html.split('data-films-group="home"')[1].split("</section>")[0];
  assert.equal(home.match(/<video /g).length,3);
- assert.ok(home.includes("CC BY 3.0") && home.includes("Popular Magazine Indonesia"));
+ assert.ok(home.includes("Mixkit") && home.includes("casa-alongamento.mp4"));
  for(const path of paths) assert.ok(existsSync(new URL('../public'+path,import.meta.url)),path);
+});
+
+test('All recipe cards and details have a local image',async()=>{
+ global.document={addEventListener(){}};
+ const {demoContent}=await import('../public/data.js');
+ const {meals,mealImage}=await import('../public/colecoes.js');
+ const {existsSync}=await import('node:fs');
+ for(const recipe of [...demoContent.filter(c=>c.kind==='recipe'),...meals,...international]){
+  const path=mealImage(recipe).match(/src="([^"]+)"/)?.[1];
+  assert.ok(path&&existsSync(new URL('../public'+path,import.meta.url)),recipe.title);
+  assert.ok(mealImage(recipe,true).includes(path));
+  if(recipe.id==='r3'||recipe.id.startsWith('orc-plwb:')) assert.match(mealImage(recipe,true),/creativecommons.org/);
+ }
 });

@@ -42,9 +42,9 @@ export function demonstration(key,card=false){
 export const gallery=()=>[...videos.keys()].map(k=>demonstration(k,true)).join('');
 
 const homeClips = [
-  ['abdominal','Abdominal curto'],
-  ['bicicleta','Pedalada no ar'],
-  ['tesoura','Pernas alternadas em tesoura']
+  ['afundo','Afundo alternado com salto'],
+  ['ombros','Desenvolvimento com halteres'],
+  ['alongamento','Alongamento sentado']
 ];
 export const homeCount = homeClips.length;
 export const gymCount = videos.size;
@@ -55,7 +55,7 @@ export function homeGallery(){
       <video aria-label="${title}" controls muted loop playsinline preload="none" poster="${path}.jpg" src="${path}.mp4"></video></article>`;
   }).join('');
   return `<section data-films-group="home"><h2>Em casa</h2>
-    <p>Exercícios no solo, sem equipamentos. Toque para assistir em repetição.</p>
+    <p>Dois movimentos sem equipamentos e um com halteres. Toque para assistir em repetição.</p>
     <div class="lc-grid">${cards}</div>
-    <small>Trechos sem áudio de <a class="lc-source" href="https://commons.wikimedia.org/wiki/File:BAKAR_LEMAK,_PERUT_KAMU_MAKIN_HOT!_-_Senam_Gemes_-_Wizi_-_Popular_Magazine_Indonesia.webm" target="_blank" rel="noopener noreferrer">Senam Gemes com Wizi · Popular Magazine Indonesia</a> · <a class="lc-source" href="https://creativecommons.org/licenses/by/3.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></small></section>`;
+    <small>Vídeos de <a class="lc-source" href="https://mixkit.co/license/#videoFree" target="_blank" rel="noopener noreferrer">Mixkit</a></small></section>`;
 }

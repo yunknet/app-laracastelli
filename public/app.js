@@ -2137,7 +2137,7 @@ document.addEventListener('click', async event => {
         const recipe = recipes().find(r=>r.id===id);
         if (recipe) {
           showModal(recipe.title, `
-            ${mealImage(recipe)}
+            ${mealImage(recipe,true)}
             <div style="font-size: 13px; line-height: 1.6;">
               <p style="margin-bottom: 14px;">${esc(recipe.description)}</p>
               <h4 style="margin: 12px 0 6px;">Ingredientes:</h4>

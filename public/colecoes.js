@@ -1,3 +1,4 @@
+import {foodPhotos} from './fotos.js';
 import {gallery,demonstration,homeCount,gymCount,homeGallery} from './demonstracoes.js';
 import {extraGroups, movements} from './fontes.js';
 import { exerciseLibrary } from './treinos.js';
@@ -16,7 +17,14 @@ export const meals = dishes.map(([slug,title,category,minutes,yieldText,ingredie
   id:'cozinha-'+slug,kind:'recipe',title,category,minutes,photo:slug,
   description:yieldText+' • '+allergens,ingredients:ingredients.split('|'),steps:steps.split('|')
 }));
-export function mealImage(recipe) {
+export function mealImage(recipe,detail=false) {
+  const photo=foodPhotos.get(recipe.title==='Salada Refrescante com Frango Desfiado e Grão-de-bico'?'r3':recipe.id);
+  if(photo){
+    const {slug,label,author,source,license,link}=photo;
+    const image=`<img class="lc-meal" loading="lazy" src="/assets/cozinha/${slug}.webp" alt="${label}">`;
+    if(!detail)return image;
+    return `<figure class="meal-photo">${image}<figcaption>${label} · <a href="${source}" target="_blank" rel="noopener noreferrer">Foto de ${author}</a> · <a href="${link}" target="_blank" rel="noopener noreferrer">${license}</a> · WebP redimensionado</figcaption></figure>`;
+  }
   const slug=meals.find(m=>m.id===recipe.id)?.photo || ({
     'Bowl Proteico de Iogurte com Frutas':'greek-yogurt-berries',
     'Omelete Cremoso com Legumes e Queijo Branco':'veggie-omelette'
