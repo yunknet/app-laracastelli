@@ -1,3 +1,4 @@
+import { lessonHelp, teamSheet, bindSheets } from './guia-aulas.js';
 import {international, recipeCredit} from './fontes.js';
 import {focusView, recordSet, toggleDay} from './firmeza.js';
 import { meals, mealImage, explore, movementView, trainingNav, phaseView } from './colecoes.js';
@@ -161,6 +162,7 @@ const guides = () => content.filter(c => c.kind === 'guide');
 const byId = id => content.find(c => c.id === id);
 const name = () => state.profile.name || user?.name || 'Aluna';
 const today = () => dateKey();
+bindSheets(()=>({date:today(),checks:state.exerciseChecks||{}}));
 const niceDate = k => new Date(k + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
 
 /* ========================================================
@@ -1151,6 +1153,7 @@ function trainingView() {
       `).join('')}
     </div>
 
+    ${teamSheet(currentMonth,state.profile)}
     <!-- Trilho de Aulas do Mês -->
     <section class="netflix-rail">
       <div class="rail-head">
@@ -1358,13 +1361,14 @@ function workoutPlayerView() {
           <div style="background: var(--paper); border-left: 3px solid var(--green); padding: 12px; border-radius: 4px; font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.6;">
             <strong>💡 Foco do Treino:</strong> ${esc(workout.description)}
           </div>
-          <h4 style="font-size: 13px; font-weight: 800; margin-bottom: 10px;">Postura & Cues por Exercício:</h4>
+          <h4 style="font-size: 13px; font-weight: 800; margin-bottom: 10px;">Como executar cada exercício</h4>
           <div style="display: flex; flex-direction: column; gap: 10px;">
             ${(workout.exercises || []).map((e, idx) => `
               <div style="padding: 10px; background: #fafbf9; border-radius: 8px; border: 1px solid var(--line);">
                 <strong style="font-size: 13px; display: block;">${idx + 1}. ${esc(e.name)}</strong>
                 <span style="font-size: 12px; color: var(--muted); display: block; margin-top: 2px;">Prescrição: ${esc(e.detail)}</span>
                 ${e.beginner ? `<span style="font-size: 11px; color: var(--green); display: block; margin-top: 4px;">• <i>Opção Adaptada (Iniciante):</i> ${esc(e.beginner)}</span>` : ''}
+                ${lessonHelp(e.name)}
               </div>
             `).join('')}
           </div>
@@ -1415,7 +1419,7 @@ function workoutPlayerView() {
         </div>
       </div>
 
-      <!-- Detalhes e Ficha da Aula (Screenshot 3) -->
+      <!-- Ficha da aula -->
       <div class="lesson-details">
         <div class="accordion-box">
           <div class="accordion-header">
@@ -1424,14 +1428,16 @@ function workoutPlayerView() {
           </div>
           <div class="accordion-body">
             ${(workout.exercises || []).map((e, i) => `
-              <label class="exercise-row">
+              <div class="guia-item"><label class="exercise-row">
                 <input type="checkbox" data-exercise="${workout.id}:${today()}:${i}" ${state.exerciseChecks[`${workout.id}:${today()}:${i}`] ? 'checked' : ''}>
                 <div>
                   <strong>${esc(e.name)}</strong>
                   <small>${esc((state.profile.level === 'Iniciante' ? e.beginner : state.profile.level === 'Intermediário' ? e.intermediate : e.advanced) || e.detail)}</small>
                 </div>
               </label>
+              ${lessonHelp(e.name)}</div>
             `).join('')}
+            ${workout.category==="Bônus"?"":teamSheet(workout.month,state.profile)}
           </div>
         </div>
 

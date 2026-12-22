@@ -1787,3 +1787,30 @@ dialog::backdrop { background: rgba(15, 33, 26, 0.7); backdrop-filter: blur(4px)
 .film-library [data-films-group="home"] small{display:block;margin:10px 0 20px;line-height:1.6}
 
 .meal-photo{margin:0 0 16px}.meal-photo figcaption{font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:var(--green)}.meal-photo a{text-decoration:underline}.modal-body .meal-photo .lc-meal{margin-bottom:6px}
+/* Instruções na aula e fichas mensais */
+.guia-equipe,.guia-mov,.guia-item{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.guia-equipe{background:#fff;border:1px solid var(--line);border-radius:16px;margin:14px 0 22px;padding:0 16px}
+.guia-equipe summary,.guia-mov summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;font-size:14px;color:var(--green)}
+.guia-equipe>summary{font-size:16px}
+.guia-item+.guia-item,.guia-lista article{border-top:1px solid var(--line)}
+.guia-item .exercise-row{border:0;padding-bottom:2px}
+.guia-item .exercise-row small,.guia-lista small{font-size:13px}
+.guia-mov{font-size:14px;line-height:1.55}
+.guia-mov ol{padding-left:22px;margin:10px 0}
+.guia-mov li+li{margin-top:7px}
+.guia-mov .guia-tip{background:#eff6ef;padding:12px;border-radius:12px;margin:12px 0}
+.guia-fig{margin:0 0 12px}
+.guia-fig img{display:block;width:100%;max-width:580px;height:auto;margin:auto;border-radius:10px}
+.guia-fig figcaption{font-size:12px;line-height:1.5;color:var(--muted)}
+.guia-fig a{color:var(--green);text-decoration:underline}
+.guia-mov .lc-demo video{max-height:320px;max-width:100%}
+.guia-filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:16px 0}
+.guia-filtros label{min-width:0;font-size:13px;font-weight:700}
+.guia-filtros select{font:inherit;font-size:16px;display:block;width:100%;min-width:0;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-top:5px;color:var(--green);background:white}
+.guia-equipe p{font-size:14px;line-height:1.55;margin:6px 0 10px}
+.guia-lista article{padding:14px 0 2px}
+.guia-lista h4{font-size:16px}
+@media(max-width:480px){.accordion-body .guia-equipe{padding:0 10px}.guia-equipe>summary{font-size:14px}}
+.guia-check{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
+.guia-check input{width:21px;height:21px;accent-color:var(--green);flex:none}
+.guia-check:has(input:checked) strong{color:var(--green);text-decoration:line-through}
