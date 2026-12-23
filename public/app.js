@@ -1,10 +1,46 @@
 import {criarPlano} from './novo/app.js';
 const plano=criarPlano({render,toast});
 const secoes={home:'hoje',treino:'treino',dieta:'dieta',evolucao:'evolucao',anamnese:'perfil'};
-function areaPlano(){
- const links={treino:'Meu treino',dieta:'Minhas refeições',evolucao:'Evolução',anamnese:'Anamnese'};
- return '<nav class="atalhos-plano" aria-label="Meu plano">'+Object.entries(links).map(([id,label])=>'<a class="btn '+(page===id?'lime':'light')+'" href="#'+id+'">'+label+'</a>').join('')+'</nav><div id="plano"></div>';
+const atalhosPlano = [
+  ['treino', 'Meu treino', 'training'],
+  ['dieta', 'Minhas refeições', 'food'],
+  ['evolucao', 'Evolução', 'heart'],
+  ['anamnese', 'Anamnese', 'ficha']
+];
+
+function areaPlano() {
+  const inicio = page === 'home';
+  return `<section class="meu-plano" aria-label="Meu plano personalizado">
+    ${inicio ? '<h2>Meu plano personalizado</h2><p>Seu treino e suas refeições levam em conta as respostas da sua anamnese inicial.</p>' : '<a class="plano-inicio" href="#home">← Meu plano personalizado</a>'}
+    <nav aria-label="Atalhos do plano">
+      ${atalhosPlano.map(([id,label,simbolo]) => `
+        <a href="#${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(simbolo)}${label}</a>
+      `).join('')}
+    </nav>
+  </section><div id="plano"></div>`;
 }
+
+const orientacoes = {
+  training: 'Os vídeos abaixo são demonstrações gerais. Para seguir seu treino, use o botão acima.',
+  movimento: 'Os vídeos abaixo são demonstrações gerais.',
+  exercicios: 'O catálogo abaixo não é filtrado pela sua anamnese.',
+  aulas: 'As aulas mensais são gerais e não consideram suas respostas de saúde.',
+  ficha: 'A ficha mensal usa seu objetivo e sua frequência como filtros iniciais. Ela não considera suas respostas de saúde.',
+  food: 'As receitas abaixo são gerais. Confira os ingredientes, pois a biblioteca não filtra suas restrições.',
+  firmeza: 'Esta sequência é geral e não considera suas respostas de saúde.'
+};
+
+function destaqueDaSecao() {
+  if (page === 'profile') return '<a class="btn lime" href="#anamnese">Minha anamnese</a>';
+  if (!Object.hasOwn(orientacoes, page)) return '';
+  const refeicoes = page === 'food';
+  return `<aside class="meu-plano acesso-plano">
+    <div><h2>${refeicoes ? 'Minhas refeições' : 'Meu treino de hoje'}</h2>
+    <p>Com base nas suas respostas à anamnese inicial.</p></div>
+    <a class="btn lime" href="#${refeicoes ? 'dieta' : 'treino'}">${refeicoes ? 'Ver minhas refeições' : 'Abrir meu treino'} ${icon('arrow')}</a>
+  </aside><p class="nota-biblioteca">${orientacoes[page]}</p>`;
+}
+
 import { lessonHelp, teamSheet, bindSheets } from './guia-aulas.js';
 import {international, recipeCredit} from './fontes.js';
 import {focusView, recordSet, toggleDay} from './firmeza.js';
@@ -203,7 +239,7 @@ function render() {
       <p class="nav-label">MENU PRINCIPAL</p>
       <nav class="nav">
         ${[...navs, ...(programConfig.enabled ? [["programa", "Programa 12 semanas", "calendar"]] : [])].map(([id, label, iconName]) => `
-          <a href="#${id}" class="${page === id || (id === 'training' && ['aulas','movimento','exercicios','workout'].includes(page)) ? 'active' : ''}">
+          <a href="#${id}" class="${page === id || (id === 'home' && Object.hasOwn(secoes,page)) || (id === 'training' && ['aulas','movimento','exercicios','workout'].includes(page)) ? 'active' : ''}">
             ${icon(iconName)}
             ${label}
           </a>
@@ -256,14 +292,14 @@ function render() {
 
       <main class="main" id="main">
         ${!demo && Object.hasOwn(secoes,page) ? areaPlano() : ''}
-        ${!demo && ['training','ficha','food','profile'].includes(page) ? '<div class="atalhos-plano"><a class="btn lime" href="#'+({training:'treino',ficha:'treino',food:'dieta',profile:'anamnese'})[page]+'">'+({training:'Meu treino de hoje',ficha:'Meu treino de hoje',food:'Minhas refeições',profile:'Minha anamnese'})[page]+'</a></div>' : ''}
+        ${!demo ? destaqueDaSecao() : ""}
         ${!demo && Object.hasOwn(secoes,page) && page!=='home' ? '' : pageContent()}
       </main>
     </div>
 
     <!-- Barra de Navegação Inferior Mobile (Screenshots 1, 2, 5) -->
     <nav class="bottomnav" aria-label="Menu Mobile">
-      <a href="#home" class="${page === 'home' ? 'active' : ''}">
+      <a href="#home" class="${Object.hasOwn(secoes,page) ? 'active' : ''}">
         ${icon('home')}
         Início
       </a>
@@ -964,6 +1000,7 @@ function showBonusChoiceConfirmationModal(bonusId) {
 function homeView() {
 
   return `
+    ${!demo ? '<header class="biblioteca-geral"><h2>Biblioteca da Lara</h2><p>Vídeos, aulas e receitas para explorar. Estes conteúdos não são filtrados pela sua anamnese.</p></header>' : ""}
     ${explore}
     ${bonusCountdownBanner()}
     ${programConfig.enabled ? '<div class="program-entry"><a class="btn light" href="#programa">Abrir programa de 12 semanas ↗</a></div>' : ''}
@@ -992,7 +1029,7 @@ function homeView() {
     <section class="netflix-rail">
       <div class="rail-head">
         <div>
-          <h2>Seu treino mensal</h2>
+          <h2>Aulas mensais</h2>
           <p>Planejamento completo com vídeo explicativo e ficha interativa</p>
         </div>
         <a href="#aulas">Ver todos ↗</a>
@@ -1144,7 +1181,7 @@ function fichaView() {
   return `
     <div style="margin-bottom: 24px;">
       <h1 style="font-size: 24px; font-weight: 800;">Ficha Interativa • Mês 0${currentMonth}</h1>
-      <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Programação personalizada de acordo com seu objetivo e rotina semanal.</p>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Ajuste os filtros para explorar a programação do mês. As mudanças valem apenas para esta ficha.</p>
     </div>
 
     <!-- Seletor de Mês da Ficha -->
@@ -2222,6 +2259,7 @@ document.addEventListener('submit', async event => {
         content = (Array.isArray(serverContent) && serverContent.length > 0) ? serverContent : structuredClone(demoContent);
         await refreshProgramConfig();
         history.replaceState(null,'','#home');
+        filtroMeta = filtroDias = undefined;
         await plano.abrir(user);
         break;
       }

@@ -852,12 +852,7 @@
 .inicio-plano .brand {
   margin: 0 0 18px;
 }
-.atalhos-plano {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
+
 .plano .bt {
   font-family: inherit;
 }
@@ -868,4 +863,62 @@
   .plano .hero > div {
     background: linear-gradient(transparent, #173b2ffa);
   }
+}
+
+.meu-plano {
+  margin-bottom: 20px;
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: var(--radius-lg);
+  background: var(--green);
+  color: white;
+}
+.meu-plano h2, .biblioteca-geral h2 {
+  margin: 0;
+  font-size: clamp(21px, 3vw, 28px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.meu-plano h2 { color: white; }
+.meu-plano p, .biblioteca-geral p, .nota-biblioteca {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.meu-plano p { color: #e1eee7; }
+.meu-plano nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.meu-plano nav a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding: 14px 6px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 800;
+  background: white;
+  color: var(--green);
+  text-align:center;
+  text-decoration:none;
+}
+.meu-plano nav a:is(:hover,[aria-current]), .meu-plano:has(h2) nav a:nth-child(-n+2) {
+  background: var(--lime);
+}
+.meu-plano a:focus-visible { outline: 3px solid white;outline-offset:3px; }
+.meu-plano .plano-inicio { color:var(--lime);font-weight:800; }
+.acesso-plano { display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px; }
+.biblioteca-geral {border-top:1px solid var(--line);padding:24px 0 18px;}
+.biblioteca-geral p, .nota-biblioteca { color:var(--green-light); }
+.nota-biblioteca { margin:0 0 24px; }
+@media(max-width: 1100px) {
+  .meu-plano nav {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+}
+@media(max-width: 540px) {
+  .meu-plano nav a { flex-direction:column;gap:4px;font-size:13px;padding:10px 3px; }
+  .acesso-plano .btn {width:100%;}
 }

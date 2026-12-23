@@ -44,7 +44,7 @@ const groups = {
 const clips=['Rotação de tronco com carga','Agachamento lateral com salto no step','Deslocamento lateral com halteres no step','Afundo e inclinação de tronco no step'];
 export function trainingNav(current){
   const tabs=[['training','Vídeos'],['aulas','Aulas mensais'],['exercicios','Exercícios']];
-  return `<header class="training-head"><h1>Treinos</h1><a href="#ficha">Minha ficha ↗</a></header>
+  return `<header class="training-head"><h1>Treinos</h1><a href="#ficha">Ficha mensal ↗</a></header>
     <nav class="training-tabs" aria-label="Conteúdo de treinos">${tabs.map(([route,name])=>`<a href="#${route}" ${current===route?'aria-current="page"':''}>${name}</a>`).join('')}</nav>`;
 }
 export function movementView(onlyExercises=false){
