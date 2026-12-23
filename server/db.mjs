@@ -223,6 +223,10 @@ export async function initDb() {
       CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
     `);
   }
+  await db.exec(`CREATE TABLE IF NOT EXISTS planos (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )`);
   await migrateLegacyBonuses();
 }
 
@@ -255,6 +259,7 @@ export async function passwordHash(password) {
 }
 
 export async function passwordMatches(password, hash) {
+  if (typeof hash !== 'string' || !hash.includes(':')) return false;
   const [salt, key] = hash.split(':');
   const actual = await scrypt(password, salt, 64);
   const expected = Buffer.from(key, 'hex');

@@ -1,3 +1,4 @@
+import { registerPlans } from './plano.mjs';
 import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -413,15 +414,28 @@ app.get('/api/media/:id', auth, (req, res) => {
 });
 
 app.get('/api/health', (_, res) => res.json({ ok: true }));
-app.get('/api/me', (req, res) => res.json({ user: req.user || null }));
+const checkedPasswords = new Map();
+async function temporary(id){
+  const row=await db.get('SELECT password FROM users WHERE id=?',id);
+  if(!row)return true;
+  if(checkedPasswords.get(id)===row.password)return false;
+  if(await passwordMatches(generateDefaultPassword(),row.password))return true;
+  if(checkedPasswords.size>=1000)checkedPasswords.clear();
+  checkedPasswords.set(id,row.password);
+  return false;
+}
+app.get('/api/me',async(req,res)=>res.json({user:req.user||null,trocarSenha:req.user?await temporary(req.user.id):false}));
+registerPlans(app,{auth,db,temporary});
 
 app.put('/api/me/password', auth, async (req, res, next) => {
   try {
     const newPassword = text(req.body.newPassword, 200);
-    if (!newPassword || newPassword.length < 6) {
-      return fail(res, 'A nova senha deve ter no mínimo 6 caracteres.');
+    if (newPassword===generateDefaultPassword()) return fail(res,'Escolha uma senha diferente da provisória.');
+    if (!newPassword || newPassword.length < 8) {
+      return fail(res, 'A nova senha deve ter no mínimo 8 caracteres.');
     }
     const currentPassword = text(req.body.currentPassword, 200);
+    if (!currentPassword && !await temporary(req.user.id)) return fail(res,'Informe sua senha atual.');
     if (currentPassword) {
       const user = await db.get('SELECT password FROM users WHERE id=?', req.user.id);
       if (!user || !await passwordMatches(currentPassword, user.password)) {
@@ -430,6 +444,8 @@ app.put('/api/me/password', auth, async (req, res, next) => {
     }
     const hash = await passwordHash(newPassword);
     await db.run('UPDATE users SET password=? WHERE id=?', hash, req.user.id);
+    const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('lara_session='))?.slice(13);
+    await db.run('DELETE FROM sessions WHERE user_id=? AND token<>?',req.user.id,digest(token));
     res.json({ ok: true, message: 'Senha atualizada com sucesso!' });
   } catch (err) {
     next(err);
@@ -932,6 +948,18 @@ if (!production) {
   });
 }
 
+app.get('/equipe.html',async(req,res,next)=>{
+  const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('lara_session='))?.slice(13);
+  if(!token||!await db.get("SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id WHERE u.active=1 AND u.role='admin' AND s.token=? AND s.expires>?",digest(token),Date.now()))return res.redirect('/');
+  res.set('Cache-Control','no-store');
+  next();
+});
+app.get('/anterior',async(req,res)=>{
+  const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('lara_session='))?.slice(13);
+  if (!token || !await db.get('SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id WHERE u.active=1 AND s.token=? AND s.expires>?',digest(token),Date.now())) return res.redirect('/');
+  res.set('Cache-Control','no-store');
+  res.sendFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/equipe.html'));
+});
 app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public'), { maxAge: 0 }));
 app.use((err, req, res, next) => {
   console.error('Request error:', err);

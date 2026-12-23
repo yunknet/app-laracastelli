@@ -11,7 +11,7 @@ if (isPg) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const target = path.join(backupDir, `backup-pg-${timestamp}.json`);
 
-    const tables = ['users', 'sessions', 'member_state', 'content', 'posts', 'likes', 'comments', 'tickets', 'orders', 'webhook_events'];
+    const tables = ['users', 'sessions', 'member_state', 'planos', 'user_bonuses', 'content', 'posts', 'likes', 'comments', 'tickets', 'orders', 'webhook_events'];
     const data = {};
     for (const table of tables) {
       try {

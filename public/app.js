@@ -1608,7 +1608,8 @@ function profileView() {
       <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
         Substitua a sua senha inicial por uma senha pessoal de sua preferência.
       </p>
-      ${formField('Nova senha (mínimo 6 caracteres)', 'newPassword', 'password', '', 'required minlength="6" placeholder="Digite sua nova senha"')}
+      ${formField('Senha atual', 'currentPassword', 'password', '', 'required autocomplete="current-password"')}
+      ${formField('Nova senha (mínimo 8 caracteres)', 'newPassword', 'password', '', 'required minlength="6" placeholder="Digite sua nova senha"')}
       <button class="btn" style="margin-top: 8px;">Salvar Nova Senha</button>
     </form>
 
@@ -2381,8 +2382,8 @@ document.addEventListener('submit', async event => {
       }
       case 'change-password': {
         const newPassword = form.elements.newPassword?.value;
-        if (!newPassword || newPassword.length < 6) {
-          toast('A nova senha deve ter no mínimo 6 caracteres.');
+        if (!newPassword || newPassword.length < 8) {
+          toast('A nova senha deve ter no mínimo 8 caracteres.');
           break;
         }
         if (demo) {
@@ -2390,7 +2391,7 @@ document.addEventListener('submit', async event => {
           form.reset();
           break;
         }
-        await api('/me/password', 'PUT', { newPassword });
+        await api('/me/password', 'PUT', { newPassword, currentPassword: form.elements.currentPassword.value });
         form.reset();
         toast('Senha atualizada com sucesso!');
         break;

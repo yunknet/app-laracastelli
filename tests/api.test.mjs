@@ -17,10 +17,11 @@ const { db, initDb, passwordHash } = await import('../server/db.mjs');
 let server, adminCookie, aliceCookie, bobCookie;
 const origin = 'http://localhost:5199';
 
-async function request(url, { method = 'GET', body, cookie, withOrigin = true } = {}) {
+async function request(url, { method = 'GET', body, cookie, revision, withOrigin = true } = {}) {
   const r = await fetch(origin + '/api' + url, {
     method,
     headers: {
+      ...(revision ? { 'If-Match': revision } : {}),
       ...(withOrigin ? { Origin: origin } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
       ...(body ? { 'Content-Type': 'application/json' } : {})
@@ -94,6 +95,28 @@ test('authentication, cookies and origin protection', async () => {
   const login = await request('/login', { method: 'POST', body: { email: 'alice@test.local', password: 'Test-password-123!' } });
   assert.match(login.cookie, /HttpOnly/);
   assert.match(login.cookie, /SameSite=Lax/);
+});
+
+test('planos exigem consentimento, isolam contas e rejeitam versões antigas', async () => {
+  const body = {
+    p: {nome:'Ana',peso:70,alt:165,nasc:'1990-01-01',dias:3,obj:'def',hora:'manha',
+      parq:Array(7).fill('n'),cond:[],dor:[],restr:[],nao:[],remedio:'',trocas:{}},
+    r:{ciente:['sim'],lgpd:['sim']},passo:0,hist:[],med:[],ses:null,carga:{},ref:{},agua:{},ts:1
+  };
+  const url = '/plano';
+  const cookie = aliceCookie;
+  const opts = {cookie, method:'PUT', revision:'initial', body};
+  assert.equal((await request(url)).status,401);
+  assert.equal((await request(url,{...opts,body:{...body,r:{}}})).status,400);
+  const saved = await request(url,opts);
+  assert.equal(saved.status,200);
+  assert.deepEqual((await request(url,{cookie})).body.plano,body);
+  assert.equal((await request(url,{cookie:bobCookie})).body.plano,null);
+  assert.equal((await request(url,opts)).status,409);
+  const revision = saved.body.revision;
+  assert.equal((await request(url,{cookie,method:'DELETE',revision})).status,200);
+  assert.equal((await request(url,{cookie})).body.plano,null);
+  assert.equal((await request(url,{...opts,revision})).status,409);
 });
 
 test('individual records persist and stay isolated', async () => {
@@ -183,7 +206,7 @@ test('member can update their own password and login with it', async () => {
   assert.equal(shortRes.status, 400);
 
   // Update password successfully
-  const updateRes = await request('/me/password', { method: 'PUT', cookie, body: { newPassword: 'NovaSenhaForte2026!' } });
+  const updateRes = await request('/me/password', { method: 'PUT', cookie, body: { currentPassword:'Test-password-123!', newPassword: 'NovaSenhaForte2026!' } });
   assert.equal(updateRes.status, 200);
 
   // Old password should fail
