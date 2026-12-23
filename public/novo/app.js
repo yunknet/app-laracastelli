@@ -1,5 +1,12 @@
-{
-  const $ = (s) => document.querySelector(s),
+export function criarPlano({ render, toast }) {
+  const root = document.createElement("div");
+  root.className = "plano";
+  root.innerHTML =
+    '<p id="sync" role="status" hidden></p><section id="ent" hidden><form id="fe" class="col" novalidate></form></section><section id="ana" hidden></section><div id="tela" hidden></div><div id="tempo" role="timer" hidden></div>';
+  let etapa = "carregando",
+    abaAtual = "hoje";
+
+  const $ = (s) => root.querySelector(s),
     esc = (t) =>
       String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const hoje = (d = new Date()) =>
@@ -93,15 +100,8 @@
     if (document.hidden) enviar(true);
   });
   addEventListener("online", () => enviar());
-  const toast = (t) => {
-    const e = $("#toast");
-    e.textContent = t;
-    e.hidden = false;
-    clearTimeout(toast.t);
-    toast.t = setTimeout(() => (e.hidden = true), 3200);
-  };
   const mostrar = (id) => {
-    for (const x of ["ini", "ent", "ana", "app"]) $("#" + x).hidden = x !== id;
+    for (const x of ["ent", "ana", "tela"]) $("#" + x).hidden = x !== id;
     scrollTo(0, 0);
   };
 
@@ -239,7 +239,7 @@
     const i = E.passo,
       P = PASSOS[i];
     $("#ana").innerHTML =
-      `<form id="fa" novalidate><button type="button" class="bt li" data-sair>Sair da conta</button><p class="sub">Passo ${i + 1} de ${PASSOS.length}</p><div class="bar"><i style="width:${((i + 1) / PASSOS.length) * 100}%"></i></div><div class="col" style="gap:24px"><div class="col" style="gap:8px"><h2>${P.t}</h2><p class="sub">${P.s}</p></div>${P.h(editando)}</div><p id="erro" role="alert"></p><div class="pe"><button type="button" class="bt li" id="volta">Voltar</button><button class="bt">${i === PASSOS.length - 1 ? "Ver meu plano" : "Continuar"}</button></div></form>`;
+      `<form id="fa" novalidate><button type="button" class="bt li" data-sair>Sair da conta</button><p class="sub">Anamnese · Passo ${i + 1} de ${PASSOS.length}</p><div class="bar"><i style="width:${((i + 1) / PASSOS.length) * 100}%"></i></div><div class="col" style="gap:24px"><div class="col" style="gap:8px"><h2>${P.t}</h2><p class="sub">${P.s}</p></div>${P.h(editando)}</div><p id="erro" role="alert"></p><div class="pe"><button type="button" class="bt li" id="volta">Voltar</button><button class="bt">${i === PASSOS.length - 1 ? "Ver meu plano" : "Continuar"}</button></div></form>`;
     const f = $("#fa"),
       le = () => {
         for (const e of f.elements) {
@@ -254,6 +254,7 @@
         }
       };
     f.oninput = le;
+    $("#volta").hidden = !i && !E.p;
     $("#volta").onclick = () => {
       le();
       if (i) {
@@ -261,7 +262,7 @@
         anamnese();
       } else E.p ? entrar() : inicio();
     };
-    f.onsubmit = (ev) => {
+    f.onsubmit = async (ev) => {
       ev.preventDefault();
       le();
       const er = P.v(editando);
@@ -275,10 +276,15 @@
         anamnese();
         return;
       }
+      if (f.dataset.salvando) return;
+      f.dataset.salvando = "1";
+      await enviar();
+      if (pendente) {delete f.dataset.salvando;return;}
+      const anterior = structuredClone(E);
       const r = editando,
         ant = E.p;
       E.r = r;
-      E.ses = null;
+      // A edição da anamnese preserva as séries em andamento.
       aba = null;
       paraTempo();
       E.p = {
@@ -303,58 +309,55 @@
       }
       E.passo = 0;
       salvar();
-      enviar();
-      location.hash = "#hoje";
-      entrar();
+      const botao = f.querySelector("button:last-child.bt:not([type])");
+      if (botao) botao.disabled = true;
+      await enviar();
+      if (pendente) {
+        delete f.dataset.salvando;
+        E = anterior;
+        pendente = false;
+        clearTimeout(espera);
+        if (botao) botao.disabled = false;
+        scrollTo(0, 0);
+        return;
+      }
+      editando = null;
+      etapa = "pronto";
+      history.replaceState(null, "", "#home");
+      render();
+
       toast("Seu plano está pronto");
     };
   }
-  const inicio = () => mostrar("ini");
-  $("#comecar").onclick = () => {
+  function inicio() {
+    etapa = "anamnese";
     editando = {};
     E.passo = 0;
-    anamnese();
-  };
-
-  /* ---------- App ---------- */
-  const ABAS = [
-    ["hoje", "Hoje", "M4 11l8-7 8 7v9h-5v-6H9v6H4z"],
-    ["treino", "Treino", "M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"],
-    ["dieta", "Dieta", "M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"],
-    ["evolucao", "Evolução", "M3 20h18M5 15l5-5 4 3 6-8"],
-    [
-      "perfil",
-      "Perfil",
-      "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 4-6 8-6s7 1 8 6",
-    ],
-  ];
+    render();
+  }
   const prox = () => {
     const u = E.hist.at(-1);
     return u ? { A: "B", B: "C", C: "A" }[u.t] : "A";
   };
   const ta = () => E.p.cond.includes("ta");
   function entrar() {
-    mostrar("app");
-    tela();
+    editando = null;
+    etapa = "pronto";
+    render();
   }
   function tela() {
     if (!E.p) return;
-    const h = location.hash.slice(1),
-      a = ABAS.find((x) => x[0] === h) ? h : "hoje";
-    $("#nav").innerHTML = ABAS.map(
-      (x) =>
-        `<a href="#${x[0]}" ${x[0] === a ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x[2]}"/></svg>${x[1]}</a>`,
-    ).join("");
+    const a = abaAtual;
     $("#tela").innerHTML =
       `<div class="col">${{ hoje: tHoje, treino: tTreino, dieta: tDieta, evolucao: tEvo, perfil: tPerfil }[a]()}</div>`;
     if (a === "evolucao") grafico();
   }
   const refaz = () => {
     const y = scrollY,
-      ab = [...document.querySelectorAll("#tela details")].map((d) => d.open);
+      ab = [...root.querySelectorAll("#tela details")].map((d) => d.open);
     salvar();
     tela();
-    document.querySelectorAll("#tela details").forEach((d, i) => {
+    root.querySelectorAll("#tela details").forEach((d, i) => {
       if (ab[i]) d.open = true;
     });
     scrollTo(0, y);
@@ -595,8 +598,8 @@
         ],
       ];
     return `<section class="foto"><img src="/novo/img/lara-halter.jpg" alt="Lara com um halter" style="object-position:50% 15%"><div><h2>${esc(p.nome)}</h2><p class="sub">Mudou alguma coisa? Atualize a anamnese e o app refaz o plano.</p><button class="bt" data-a="${E.ex ? "minha" : "refazer"}" style="justify-self:start">${E.ex ? "Fazer minha anamnese" : "Atualizar anamnese"}</button></div></section>
- <div class="g2"><section class="card"><h3>Seus dados</h3><p><a href="/anterior#bonus">Meus bônus</a> · <a href="/anterior">Conteúdos e registros anteriores</a></p><ul class="lista">${l.map((x) => `<li><span class="sub">${x[0]}</span><b style="white-space:normal;text-align:right">${esc(x[1])}</b></li>`).join("")}</ul></section>
- <section class="card col"><h3>Quando parar o treino</h3><p>Pare na hora se sentir tontura, visão escura, dor no peito ou palpitação, e procure atendimento. Em emergência, ligue 192 (SAMU).</p><p>Desconforto no músculo é normal. Dor em pontada na articulação, não.</p><h3>Privacidade</h3><p>Suas respostas ficam guardadas na sua conta. Você entra em qualquer celular com o mesmo e-mail.</p><button class="bt sec" data-a="apagar" style="justify-self:start">${apagar ? "Confirmar exclusão do plano e histórico" : "Apagar plano e histórico"}</button><h3>Sua conta</h3><p class="sub">${esc(eu.email)}</p><div class="lin"><button class="bt sec" data-a="senha">Trocar senha</button><button class="bt li" data-a="sair">Sair</button></div>${eu.role === "admin" ? '<a class="bt sec" style="text-decoration:none;text-align:center" href="/equipe.html#admin">Abrir administração</a>' : ""}</section></div>
+ <div class="g2"><section class="card"><h3>Seus dados</h3><ul class="lista">${l.map((x) => `<li><span class="sub">${x[0]}</span><b style="white-space:normal;text-align:right">${esc(x[1])}</b></li>`).join("")}</ul></section>
+ <section class="card col"><h3>Quando parar o treino</h3><p>Pare na hora se sentir tontura, visão escura, dor no peito ou palpitação, e procure atendimento. Em emergência, ligue 192 (SAMU).</p><p>Desconforto no músculo é normal. Dor em pontada na articulação, não.</p><h3>Privacidade</h3><p>Suas respostas ficam guardadas na sua conta. Você entra em qualquer celular com o mesmo e-mail.</p><button class="bt sec" data-a="apagar" style="justify-self:start">${apagar ? "Confirmar exclusão do plano e histórico" : "Apagar plano e histórico"}</button></section></div>
  <p class="sub peq">${RESPONSAVEL ? "Responsável técnico: " + esc(RESPONSAVEL) + ". " : ""}App educativo. Não substitui consulta médica, nutricional ou acompanhamento de um profissional de educação física. Lara é uma personagem virtual.</p>`;
   }
 
@@ -688,7 +691,7 @@
         aba = null;
         paraTempo();
         salvar();
-        location.hash = "#hoje";
+        location.hash = "#home";
         toast("Treino salvo. Muito bem!");
       },
       cancela() {
@@ -721,7 +724,8 @@
         paraTempo();
         E.passo = 0;
         editando = { ...E.r, peso: String(E.p.peso).replace(".", ",") };
-        anamnese();
+        etapa = "anamnese";
+        render();
       },
       minha() {
         editando = {};
@@ -750,7 +754,7 @@
           status("");
           $("#tela").replaceChildren();
           $("#ana").replaceChildren();
-          history.replaceState(null, "", "#hoje");
+          history.replaceState(null, "", "#home");
           inicio();
         } catch (e) {
           toast(e.message);
@@ -797,14 +801,8 @@
     tela();
     toast("Medidas salvas. Dieta recalculada.");
   });
-  addEventListener("hashchange", () => {
-    if (E.p && !$("#app").hidden) {
-      tela();
-      scrollTo(0, 0);
-    }
-  });
   addEventListener("resize", () => {
-    if (!$("#app").hidden) grafico();
+    if (root.isConnected && abaAtual === "evolucao" && E.p) grafico();
   });
   const formEnt = (tit, txt, campos, bt, extra = "") => {
     mostrar("ent");
@@ -847,44 +845,8 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-sair]")) sair();
   });
-  function entrada(msg) {
-    eu = null;
-    pendente = false;
-    aba = null;
-    editando = null;
-    apagar = false;
-    E = novo();
-    clearTimeout(espera);
-    paraTempo();
-    status("");
-    $("#tela").replaceChildren();
-    $("#ana").replaceChildren();
-    formEnt(
-      "Que bom ter você aqui",
-      "Entre com o e-mail que você usou na compra.",
-      cp(
-        "email",
-        "E-mail",
-        'type="email" autocomplete="username" autocapitalize="none"',
-        "",
-      ) +
-        cp(
-          "senha",
-          "Senha",
-          'type="password" autocomplete="current-password"',
-          "",
-        ),
-      "Entrar",
-      '<p class="sub peq">Esqueceu a senha? Fale com o suporte que enviou o seu acesso.</p>',
-    );
-    if (msg) $("#ee").textContent = msg;
-    aoEnviar(async () => {
-      await api("/login", "POST", {
-        email: $("#email").value,
-        password: $("#senha").value,
-      });
-      await abrir();
-    });
+  function entrada() {
+    location.replace("/");
   }
   function trocar(prim) {
     formEnt(
@@ -929,7 +891,7 @@
         currentPassword: prim ? "" : $("#atual").value,
         newPassword: n,
       });
-      if (prim) await abrir();
+      if (prim) await abrir(eu);
       else {
         $("#fe").replaceChildren();
         entrar();
@@ -937,25 +899,52 @@
       }
     });
   }
-  async function abrir() {
-    const m = await api("/me");
-    if (!m.user) {
-      entrada();
-      return;
+
+  async function abrir(conta) {
+    eu = conta;
+    etapa = "carregando";
+    try {
+      const m = await api("/me");
+      if (!m.user || m.user.id !== conta.id) return entrada();
+      if (m.trocarSenha) {
+        etapa = "senha";
+        return;
+      }
+      const result = await api("/plano");
+      revision = result.revision;
+      E = { ...novo(), ...result.plano };
+      etapa = E.p ? "pronto" : "anamnese";
+      editando = {};
+    } catch {
+      etapa = "erro";
+    } finally {
+      render();
     }
-    eu = m.user;
-    if (m.trocarSenha) {
-      trocar(true);
-      return;
-    }
-    const { plano, revision: rev } = await api("/plano");
-    $("#fe").replaceChildren();
-    revision = rev;
-    E = { ...novo(), ...plano };
-    pendente = false;
-    E.p ? entrar() : inicio();
   }
-  abrir().catch(() =>
-    entrada("Sem conexão com o servidor. Confira a internet e tente de novo."),
-  );
+  function montar(destino, pagina) {
+    destino.append(root);
+    if (etapa === "senha") return trocar(true);
+    if (etapa === "anamnese") return anamnese();
+    if (etapa === "pronto") {
+      $("#fe").replaceChildren();
+      $("#ana").replaceChildren();
+      abaAtual = pagina;
+      mostrar("tela");
+      tela();
+    }
+  }
+  return {
+    abrir,
+    montar,
+    get etapa() {
+      return etapa;
+    },
+    get perfil() {
+      return E.p;
+    },
+    async sincronizar() {
+      await enviar();
+      return !pendente;
+    },
+  };
 }

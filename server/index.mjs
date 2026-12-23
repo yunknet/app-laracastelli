@@ -948,18 +948,7 @@ if (!production) {
   });
 }
 
-app.get('/equipe.html',async(req,res,next)=>{
-  const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('lara_session='))?.slice(13);
-  if(!token||!await db.get("SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id WHERE u.active=1 AND u.role='admin' AND s.token=? AND s.expires>?",digest(token),Date.now()))return res.redirect('/');
-  res.set('Cache-Control','no-store');
-  next();
-});
-app.get('/anterior',async(req,res)=>{
-  const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('lara_session='))?.slice(13);
-  if (!token || !await db.get('SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id WHERE u.active=1 AND s.token=? AND s.expires>?',digest(token),Date.now())) return res.redirect('/');
-  res.set('Cache-Control','no-store');
-  res.sendFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/equipe.html'));
-});
+app.get(['/equipe.html','/anterior'],(_,res)=>res.redirect('/'));
 app.use(express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public'), { maxAge: 0 }));
 app.use((err, req, res, next) => {
   console.error('Request error:', err);

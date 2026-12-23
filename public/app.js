@@ -1,8 +1,15 @@
+import {criarPlano} from './novo/app.js';
+const plano=criarPlano({render,toast});
+const secoes={home:'hoje',treino:'treino',dieta:'dieta',evolucao:'evolucao',anamnese:'perfil'};
+function areaPlano(){
+ const links={treino:'Meu treino',dieta:'Minhas refeições',evolucao:'Evolução',anamnese:'Anamnese'};
+ return '<nav class="atalhos-plano" aria-label="Meu plano">'+Object.entries(links).map(([id,label])=>'<a class="btn '+(page===id?'lime':'light')+'" href="#'+id+'">'+label+'</a>').join('')+'</nav><div id="plano"></div>';
+}
 import { lessonHelp, teamSheet, bindSheets } from './guia-aulas.js';
 import {international, recipeCredit} from './fontes.js';
 import {focusView, recordSet, toggleDay} from './firmeza.js';
 import { meals, mealImage, explore, movementView, trainingNav, phaseView } from './colecoes.js';
-import { demoContent, blankState, dateKey, weekDays, suggestedSchedule } from './data.js';
+import { demoContent, blankState, dateKey, suggestedSchedule } from './data.js';
 import { programView, validateProgramSettings } from './program-view.js';
 import { BONUS_CATALOG } from './bonus-data.js';
 
@@ -82,7 +89,7 @@ let currentMonth = 1;
 let currentWeek = 1;
 let search = '';
 let saveQueue = Promise.resolve();
-let showSetupForm = false;
+let filtroMeta, filtroDias;
 let programConfig = { enabled: false };
 let programCatalogue = [], programLoaded = false, programLoading = null, programError = "";
 async function refreshProgramConfig() {
@@ -160,7 +167,7 @@ const workouts = () => content.filter(c => c.kind === 'workout');
 const recipes = () => [...content.filter(c => c.kind === 'recipe'), ...[...meals,...international].filter(m => !content.some(c => c.id === m.id))];
 const guides = () => content.filter(c => c.kind === 'guide');
 const byId = id => content.find(c => c.id === id);
-const name = () => state.profile.name || user?.name || 'Aluna';
+const name = () => (!demo && plano.perfil?.nome) || state.profile.name || user?.name || 'Aluna';
 const today = () => dateKey();
 bindSheets(()=>({date:today(),checks:state.exerciseChecks||{}}));
 const niceDate = k => new Date(k + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
@@ -183,6 +190,13 @@ function render() {
     return;
   }
 
+  if(!demo && plano.etapa!=='pronto'){
+    $('#app').innerHTML='<main class="inicio-plano">'+brand()+'<div id="plano"></div></main>';
+    if(plano.etapa==='erro') $('#plano').innerHTML='<p>Não foi possível carregar os seus dados.</p><a href="/">Tentar novamente</a> <button data-action="logout">Sair</button>';
+    else if(plano.etapa==='carregando') $('#plano').textContent='Carregando…';
+    else plano.montar($('#plano'));
+    return;
+  }
   $('#app').innerHTML = `
     <aside class="sidebar">
       ${brand()}
@@ -241,7 +255,9 @@ function render() {
       ` : ''}
 
       <main class="main" id="main">
-        ${pageContent()}
+        ${!demo && Object.hasOwn(secoes,page) ? areaPlano() : ''}
+        ${!demo && ['training','ficha','food','profile'].includes(page) ? '<div class="atalhos-plano"><a class="btn lime" href="#'+({training:'treino',ficha:'treino',food:'dieta',profile:'anamnese'})[page]+'">'+({training:'Meu treino de hoje',ficha:'Meu treino de hoje',food:'Minhas refeições',profile:'Minha anamnese'})[page]+'</a></div>' : ''}
+        ${!demo && Object.hasOwn(secoes,page) && page!=='home' ? '' : pageContent()}
       </main>
     </div>
 
@@ -270,6 +286,7 @@ function render() {
     </nav>
   `;
 
+  if (!demo && $('#plano')) plano.montar($('#plano'),secoes[page]);
   if (page === 'community') refreshPosts();
   if (page === 'care') refreshTickets();
   if (page === 'admin') refreshAdmin();
@@ -332,6 +349,7 @@ function attachVideoTracker() {
 
 function pageTitle() {
   switch (page) {
+    case 'treino': return 'Meu treino';case 'dieta': return 'Minhas refeições';case 'evolucao': return 'Evolução';case 'anamnese': return 'Anamnese';
     case 'home': return 'Início';
     case 'programa': return 'Programa 12 semanas';
     case 'aulas': return 'Aulas mensais';
@@ -944,125 +962,11 @@ function showBonusChoiceConfirmationModal(bonusId) {
    TELA INÍCIO (Estilo ProFit / Netflix - Screenshot 1)
    ======================================================== */
 function homeView() {
-  const completedCount = state.completed.filter(c => weekDays().some(d => d.key === c.date)).length;
-  const water = state.water[today()] || 0;
-  const firstWorkout = workouts()[0];
 
   return `
-    <!-- Hero Banner Promocional / Próximo Treino -->
-    <div class="hero-card">
-      <div>
-        <span class="hero-tag">✦ Exclusivo sistema de treinos</span>
-        <h1>Defina seu corpo sem abrir mão da sua vida</h1>
-        <p>Acompanhamento progressivo e ficha adaptada para sustentar o tônus muscular e a firmeza da pele.</p>
-        <a href="#workout?id=${firstWorkout?.id || 'w1'}" class="btn lime">
-          Iniciar treino de hoje ${icon('play')}
-        </a>
-      </div>
-      <div class="hero-photo">
-        <img src="/assets/rotina.png" alt="Lara Castelli">
-      </div>
-    </div>
-
     ${explore}
-    <!-- Bônus Especial de Boas-Vindas (7 Dias) -->
     ${bonusCountdownBanner()}
-
-    ${programConfig.enabled ? `<div class="program-entry"><a class="btn light" href="#programa">Abrir programa de 12 semanas ↗</a></div>` : ""}
-
-    <!-- Indicadores Rápidos -->
-    <div class="quick-row">
-      <div class="quick-card">
-        <div class="quick-icon green">${icon('training')}</div>
-        <div class="quick-info">
-          <strong>${completedCount} / ${state.profile.frequency || 4}</strong>
-          <small>Treinos na semana</small>
-        </div>
-      </div>
-      <div class="quick-card">
-        <div class="quick-icon blue">${icon('water')}</div>
-        <div class="quick-info">
-          <strong>${(water / 1000).toLocaleString('pt-BR')} L</strong>
-          <small>Água hoje <button data-action="quick-water" style="color:var(--green); font-weight:700; margin-left:6px;">+ 250ml</button></small>
-        </div>
-      </div>
-      <div class="quick-card" style="cursor: pointer;" data-action="toggle-setup-form" title="Clique para personalizar seu objetivo">
-        <div class="quick-icon peach">${icon('heart')}</div>
-        <div class="quick-info">
-          <strong>${state.profile.goal || 'Emagrecer'}</strong>
-          <small>Foco do plano • <u>Alterar</u></small>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card de Personalização do Treino (Onboarding / Setup Visual) -->
-    <div class="card" style="margin-bottom: 24px; padding: 20px; background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--card-shadow);">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: ${showSetupForm ? '18px' : '0'}; flex-wrap: wrap;">
-        <div>
-          <span class="tag green" style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px;">✦ SEU PLANO PERSONALIZADO</span>
-          <h2 style="font-size: 17px; font-weight: 800; margin-top: 4px; color: var(--ink);">Dados do seu Treino</h2>
-          <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">Adapte o método ao seu objetivo e à sua rotina semanal.</p>
-        </div>
-        <button class="btn light" data-action="toggle-setup-form" style="font-size: 12px; padding: 6px 14px; min-height: 34px;">
-          ${showSetupForm ? 'Fechar ▲' : 'Personalizar ✎'}
-        </button>
-      </div>
-
-      ${showSetupForm ? `
-        <form data-form="setup-plan" style="display: flex; flex-direction: column; gap: 20px;">
-          <label class="field" style="margin-bottom: 0;">
-            <span style="font-size: 13px; font-weight: 700; color: var(--ink);">Como você quer ser chamada?</span>
-            <input name="name" type="text" value="${esc(name())}" required placeholder="Seu nome ou apelido" style="padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--line); font-size: 14px; width: 100%;">
-          </label>
-
-          <div>
-            <span style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">Qual é o seu objetivo principal?</span>
-            <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Toque na opção desejada para selecionar:</p>
-            <div class="choice-grid">
-              ${choiceCard('select-goal', 'Emagrecer', state.profile.goal, '🔥', 'Emagrecer e Definir', 'Déficit calórico com firmeza muscular')}
-              ${choiceCard('select-goal', 'Massa Magra', state.profile.goal, '💪', 'Ganho de Massa Magra', 'Tonificação e hipertrofia')}
-              ${choiceCard('select-goal', 'Criar rotina', state.profile.goal, '⚡', 'Criar Rotina Constante', 'Hábito diário progressivo')}
-            </div>
-          </div>
-
-          <div>
-            <span style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">Qual é o seu nível de treino atual?</span>
-            <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Toque na opção desejada para selecionar:</p>
-            <div class="choice-grid">
-              ${choiceCard('select-level', 'Iniciante', state.profile.level, '🌱', 'Iniciante', 'Voltando aos treinos ou 1ª vez')}
-              ${choiceCard('select-level', 'Intermediário', state.profile.level, '🌿', 'Intermediário', 'Já treina há pelo menos 6 meses')}
-              ${choiceCard('select-level', 'Avançado', state.profile.level, '🌳', 'Avançado', 'Treino constante e boa intensidade')}
-            </div>
-          </div>
-
-          <div>
-            <span style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">Quantos dias você quer treinar por semana?</span>
-            <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Toque na opção desejada para selecionar:</p>
-            <div class="choice-grid-4">
-              ${choiceCard('select-freq', '3', state.profile.frequency, '🗓️', '3x na semana', 'Dias alternados')}
-              ${choiceCard('select-freq', '4', state.profile.frequency, '⭐', '4x na semana', 'Recomendado')}
-              ${choiceCard('select-freq', '5', state.profile.frequency, '🔥', '5x na semana', 'Ritmo intenso')}
-              ${choiceCard('select-freq', '6', state.profile.frequency, '⚡', '6x na semana', 'Foco máximo')}
-            </div>
-          </div>
-
-          <div style="display: flex; justify-content: flex-end; margin-top: 6px;">
-            <button class="btn" type="submit" style="min-height: 42px; font-size: 13px; padding: 10px 22px;">Salvar Meu Plano ✨</button>
-          </div>
-        </form>
-      ` : `
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: var(--paper); padding: 10px 14px; border-radius: var(--radius-md); font-size: 12px;">
-          <span><b>Aluna:</b> ${esc(name())}</span>
-          <span style="color: var(--line);">•</span>
-          <span><b>Foco:</b> ${esc(state.profile.goal || 'Emagrecer')}</span>
-          <span style="color: var(--line);">•</span>
-          <span><b>Nível:</b> ${esc(state.profile.level || 'Iniciante')}</span>
-          <span style="color: var(--line);">•</span>
-          <span><b>Frequência:</b> ${state.profile.frequency || 4}x por semana</span>
-        </div>
-      `}
-    </div>
-
+    ${programConfig.enabled ? '<div class="program-entry"><a class="btn light" href="#programa">Abrir programa de 12 semanas ↗</a></div>' : ''}
     <!-- NETFLIX RAIL 1: Comece aqui (Screenshot 1) -->
     <section class="netflix-rail">
       <div class="rail-head">
@@ -1226,8 +1130,8 @@ function trainingView() {
    FICHA INTERATIVA (Screenshot 5 ProFit)
    ======================================================== */
 function fichaView() {
-  const goal = state.profile.goal || 'Emagrecer';
-  const frequency = state.profile.frequency || 4;
+  const goal = filtroMeta ?? (plano.perfil && !demo ? (plano.perfil.obj === 'massa' ? 'Massa Magra' : 'Emagrecer') : state.profile.goal || 'Emagrecer');
+  const frequency = filtroDias ?? ((!demo && plano.perfil?.dias) || state.profile.frequency || 4);
   const schedule = suggestedSchedule(frequency, goal, currentMonth, currentWeek);
 
   const weekThemes = {
@@ -1567,18 +1471,6 @@ function profileView() {
 
     <form data-form="profile" class="card" style="max-width: 650px; margin-bottom: 24px;">
       <h3 style="margin-bottom: 16px;">Seus Dados de Treino</h3>
-      ${formField('Como quer ser chamada?', 'name', 'text', name(), 'required placeholder="Seu nome"')}
-      
-      <div style="margin-bottom: 18px;">
-        <span style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">Objetivo Principal</span>
-        <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Toque na opção desejada para selecionar:</p>
-        <div class="choice-grid">
-          ${choiceCard('select-goal', 'Emagrecer', state.profile.goal, '🔥', 'Emagrecer e Definir', 'Déficit calórico com firmeza muscular')}
-          ${choiceCard('select-goal', 'Massa Magra', state.profile.goal, '💪', 'Ganho de Massa Magra', 'Tonificação e hipertrofia')}
-          ${choiceCard('select-goal', 'Criar rotina', state.profile.goal, '⚡', 'Criar Rotina Constante', 'Hábito diário progressivo')}
-        </div>
-      </div>
-
       <div style="margin-bottom: 18px;">
         <span style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">Nível de Treino</span>
         <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Toque na opção desejada para selecionar:</p>
@@ -1588,18 +1480,6 @@ function profileView() {
           ${choiceCard('select-level', 'Avançado', state.profile.level, '🌳', 'Avançado', 'Treino constante e boa intensidade')}
         </div>
       </div>
-
-      <div style="margin-bottom: 18px;">
-        <span style="display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink);">Frequência Semanal</span>
-        <p style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">Toque na opção desejada para selecionar:</p>
-        <div class="choice-grid-4">
-          ${choiceCard('select-freq', '3', state.profile.frequency, '🗓️', '3x na semana', 'Dias alternados')}
-          ${choiceCard('select-freq', '4', state.profile.frequency, '⭐', '4x na semana', 'Recomendado')}
-          ${choiceCard('select-freq', '5', state.profile.frequency, '🔥', '5x na semana', 'Ritmo intenso')}
-          ${choiceCard('select-freq', '6', state.profile.frequency, '⚡', '6x na semana', 'Foco máximo')}
-        </div>
-      </div>
-
       <button class="btn" style="margin-top: 8px; min-height: 42px; font-size: 13px;">Salvar alterações ✨</button>
     </form>
 
@@ -1972,7 +1852,7 @@ document.addEventListener('click', async event => {
         break;
 
       case 'logout':
-        if (!demo) await api('/logout', 'POST', {});
+        if (!demo) {if(!await plano.sincronizar()&&!confirm('Há mudanças não salvas. Deseja sair?'))return;await api('/logout','POST',{});location.replace('/');return;}
         clearBonusSessionState();
         demo = false;
         sessionStorage.removeItem('lara-demo');
@@ -2078,23 +1958,8 @@ document.addEventListener('click', async event => {
         break;
       }
 
-      case 'toggle-setup-form':
-        showSetupForm = !showSetupForm;
-        render();
-        break;
-
-      case 'select-goal':
-        state.profile.goal = b.dataset.val;
-        render();
-        break;
-
       case 'select-level':
         state.profile.level = b.dataset.val;
-        render();
-        break;
-
-      case 'select-freq':
-        state.profile.frequency = Number(b.dataset.val);
         render();
         break;
 
@@ -2109,15 +1974,13 @@ document.addEventListener('click', async event => {
         break;
 
       case 'set-goal':
-        state.profile.goal = id;
-        await save();
+        filtroMeta = id;
         render();
         toast(`Objetivo ajustado para ${id}.`);
         break;
 
       case 'set-frequency':
-        state.profile.frequency = Number(id);
-        await save();
+        filtroDias = Number(id);
         render();
         toast(`Frequência ajustada para ${id}x por semana.`);
         break;
@@ -2357,26 +2220,14 @@ document.addEventListener('submit', async event => {
         state = { ...blankState(), ...await api('/state') };
         const serverContent = await api('/content');
         content = (Array.isArray(serverContent) && serverContent.length > 0) ? serverContent : structuredClone(demoContent);
-      await refreshProgramConfig();
-        if (!state.profile?.setupDone) showSetupForm = true;
-        location.hash = 'home';
-        render();
+        await refreshProgramConfig();
+        history.replaceState(null,'','#home');
+        await plano.abrir(user);
         break;
       }
-      case 'setup-plan':
       case 'profile': {
-        const nameVal = form.elements.name?.value?.trim() || name();
-        state.profile = {
-          ...state.profile,
-          name: nameVal,
-          goal: state.profile.goal || 'Emagrecer',
-          level: state.profile.level || 'Iniciante',
-          frequency: Number(state.profile.frequency || 4),
-          setupDone: true
-        };
         await save();
-        showSetupForm = false;
-        toast('Plano e ficha adaptados com sucesso!');
+        toast('Nível de treino salvo.');
         render();
         break;
       }
@@ -2510,7 +2361,7 @@ try {
       const serverContent = await api('/content');
       content = (Array.isArray(serverContent) && serverContent.length > 0) ? serverContent : structuredClone(demoContent);
       await refreshProgramConfig();
-      if (!state.profile?.setupDone) showSetupForm = true;
+      await plano.abrir(user);
     }
   }
   render();

@@ -1,6 +1,6 @@
 # Versão appcaio
 
-A raiz abre o novo fluxo. A aluna acessa a versão anterior em /anterior pela tela de boas-vindas ou pelo Perfil. O painel da equipe continua em /equipe.html#admin com conta administrativa. Os endpoints administrativos mantêm a verificação de permissões.
+O login original abre a anamnese apenas para contas sem plano. Quem já respondeu entra no Início. Perfil permite atualizar a anamnese. Treinos, Ficha, Alimentação, Bônus e Administração permanecem na navegação original. As rotas antigas /anterior e /equipe.html redirecionam à raiz.
 
 ## Dados e compatibilidade
 
